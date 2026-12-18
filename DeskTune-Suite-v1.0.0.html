@@ -1,0 +1,3564 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'none'; media-src 'none';">
+<title>DeskTune Suite v1.0.0 — Office Workspace &amp; Optimizer</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f6;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --border: #dce3ec;
+    --border-strong: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-soft: #eff6ff;
+    --primary-text: #1e3a8a;
+    --ok: #047857;
+    --ok-bg: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --radius: 10px;
+    --radius-sm: 7px;
+    --mono: 'Cascadia Mono', 'Consolas', 'Courier New', ui-monospace, monospace;
+    --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #162032;
+    --surface-3: #1e293b;
+    --text: #e2e8f0;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --border: #263348;
+    --border-strong: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-soft: rgba(59, 130, 246, 0.14);
+    --primary-text: #93c5fd;
+    --ok: #34d399;
+    --ok-bg: rgba(16, 185, 129, 0.12);
+    --ok-border: rgba(52, 211, 153, 0.35);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-border: rgba(251, 191, 36, 0.35);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.12);
+    --danger-border: rgba(248, 113, 113, 0.35);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--text-soft); }
+
+  .nav-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    padding: 0 10px;
+    margin-bottom: 4px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .nav-btn:hover { background: var(--surface-3); color: var(--text); }
+  .nav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    border-color: rgba(59, 130, 246, 0.25);
+    font-weight: 650;
+  }
+  .nav-btn-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .nav-icon { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
+  .nav-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    color: var(--text-soft);
+    flex-shrink: 0;
+  }
+  .nav-btn.active .nav-pill { background: var(--primary); color: #fff; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .status-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+  .dot-warn { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+
+  /* Main */
+  .main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-info h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .topbar-info p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .content {
+    padding: 20px 24px 36px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.14s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-asym { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .card + .card { margin-top: 0; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-weight: 700; font-size: 14.5px; margin: 0; }
+  .card-sub { font-size: 12px; color: var(--text-soft); margin: 2px 0 0; }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-label { font-size: 11.5px; color: var(--text-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 22px; font-weight: 750; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi-hint { font-size: 11.5px; color: var(--text-soft); margin-top: 3px; }
+
+  /* Forms */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .field { margin-bottom: 10px; }
+  .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .field-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.48; }
+  textarea.mono, pre.code-box { font-family: var(--mono); font-size: 12px; }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    background: var(--surface);
+  }
+  .check-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 7px;
+  }
+  .check-line:hover { border-color: var(--border-strong); }
+  .check-line input[type="checkbox"] { margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+  .check-line small { display: block; color: var(--text-soft); font-size: 11.5px; margin-top: 1px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7.5px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.13s ease, border-color 0.13s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-3); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn-ok:hover { filter: brightness(0.92); }
+  .btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+  .btn-danger:hover { filter: brightness(0.96); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  /* Tabs (sub-tabs inside panels) */
+  .subtabs {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--surface-3);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .subtab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .subtab-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+
+  /* Alerts & Badges */
+  .callout {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .callout-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .callout-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .callout-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+  .badge-primary { background: var(--primary-soft); color: var(--primary-text); }
+
+  /* Tables */
+  .table-wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-height: 390px;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-3);
+    color: var(--text);
+    text-align: left;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+    z-index: 2;
+  }
+  tbody td {
+    padding: 6.5px 10px;
+    border-bottom: 1px solid var(--border);
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: var(--surface-2); }
+  tbody tr:hover { background: var(--primary-soft); }
+  td.num, th.num { text-align: right; }
+
+  /* Code box */
+  pre.code-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    overflow: auto;
+    max-height: 400px;
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  /* Template / Task Items */
+  .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; }
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .item-card:hover { border-color: var(--primary); }
+  .item-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .item-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .item-card-title { font-weight: 650; font-size: 13px; color: var(--text); }
+  .item-card-preview { font-size: 12px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .task-row.done .task-text { text-decoration: line-through; color: var(--text-soft); }
+  .task-text { flex: 1; min-width: 0; font-size: 13px; word-break: break-word; }
+
+  /* Pomodoro */
+  .timer-display {
+    font-size: 48px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    padding: 18px 8px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin: 10px 0 14px;
+  }
+
+  /* Result Summary Box */
+  .result-grid { display: flex; flex-direction: column; gap: 7px; }
+  .result-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-line.total {
+    background: var(--primary-soft);
+    border-color: rgba(59, 130, 246, 0.35);
+    font-weight: 750;
+    font-size: 14.5px;
+    color: var(--primary-text);
+  }
+
+  /* Image Grid (DocKit) */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .img-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .img-thumb-box {
+    height: 118px;
+    background: var(--surface-3);
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .img-thumb-box img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.15s ease; }
+  .img-name { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+    max-width: min(360px, calc(100vw - 32px));
+  }
+  .toast {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    border-left: 4px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    animation: fadeIn 0.15s ease;
+  }
+  .toast.ok { border-left-color: #10b981; }
+  .toast.warn { border-left-color: #f59e0b; }
+  .toast.err { border-left-color: #ef4444; }
+  .toast button {
+    background: rgba(255,255,255,0.16);
+    border: none;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 26px 14px;
+    color: var(--text-soft);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+
+  .drop-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .hidden-input { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      gap: 10px;
+    }
+    .nav-list { flex-direction: row; flex-wrap: wrap; }
+    .nav-btn { width: auto; flex: 1 1 140px; }
+    .sidebar-footer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .grid-2, .grid-3, .grid-4, .grid-asym { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 14px; }
+    .content { padding: 14px; }
+  }
+  @media (max-width: 560px) {
+    .field-row, .field-row-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Print Area (hidden in screen, sole content in print) */
+  #print-area { display: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app, .toast-wrap { display: none !important; }
+    #print-area { display: block !important; width: 100%; }
+    .print-page {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .print-img-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .print-page img {
+      display: block;
+    }
+    .print-footer {
+      width: 100%;
+      font-size: 9pt;
+      color: #444;
+      text-align: center;
+      padding-top: 3mm;
+      font-family: Arial, sans-serif;
+    }
+  }
+</style>
+<style id="dynamic-print-style"></style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Menu Utama">
+    <div class="brand">
+      <div class="brand-badge">DT</div>
+      <div>
+        <div class="brand-title">DeskTune Suite</div>
+        <div class="brand-sub">v1.0.0 &middot; 100% Offline</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">Workspace</div>
+      <div class="nav-list">
+        <button type="button" class="nav-btn active" data-panel="overview">
+          <span class="nav-btn-left"><span class="nav-icon">&#9638;</span>Ringkasan</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="templates">
+          <span class="nav-btn-left"><span class="nav-icon">&#9993;</span>Template Balasan</span>
+          <span class="nav-pill" id="pill-templates">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="calc">
+          <span class="nav-btn-left"><span class="nav-icon">&#9635;</span>Kalkulator &amp; Kas</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="report">
+          <span class="nav-btn-left"><span class="nav-icon">&#9776;</span>Laporan Harian</span>
+          <span class="nav-pill" id="pill-reports">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="tasks">
+          <span class="nav-btn-left"><span class="nav-icon">&#10003;</span>Tugas &amp; Fokus</span>
+          <span class="nav-pill" id="pill-tasks">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label">Otomasi &amp; PC</div>
+      <div class="nav-list">
+        <button type="button" class="nav-btn" data-panel="sheet">
+          <span class="nav-btn-left"><span class="nav-icon">&#9638;</span>SheetPilot Data</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="dockit">
+          <span class="nav-btn-left"><span class="nav-icon">&#10697;</span>DocKit PDF &amp; Rename</span>
+        </button>
+        <button type="button" class="nav-btn" data-panel="desktune">
+          <span class="nav-btn-left"><span class="nav-icon">&#9881;</span>DeskTune Windows</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-chip" id="storage-status">
+        <span class="dot-ok" id="storage-dot"></span>
+        <span id="storage-text">Penyimpanan lokal aktif</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="btn-theme" type="button">Mode Gelap</button>
+        <button class="btn btn-sm" id="btn-export-all" type="button">Backup</button>
+        <label class="btn btn-sm drop-label" for="input-import-all">Pulihkan</label>
+        <input class="hidden-input" id="input-import-all" type="file" accept=".json,application/json">
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-info">
+        <h1 id="page-title">Ringkasan Workspace</h1>
+        <p id="page-subtitle">Satu file offline untuk produktivitas harian, olah data, dokumen, dan optimasi PC Windows.</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge badge-ok" id="today-badge">--</span>
+        <button class="btn btn-sm" id="btn-quick-report" type="button">+ Laporan Cepat</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- PANEL: OVERVIEW -->
+      <section class="panel active" id="panel-overview">
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-label">Tugas Aktif</div>
+            <div class="kpi-val" id="kpi-tasks-open">0</div>
+            <div class="kpi-hint" id="kpi-tasks-done">0 tugas selesai</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Template Tersimpan</div>
+            <div class="kpi-val" id="kpi-templates">0</div>
+            <div class="kpi-hint">Siap salin &amp; isi otomatis</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Riwayat Laporan</div>
+            <div class="kpi-val" id="kpi-reports">0</div>
+            <div class="kpi-hint">Format WhatsApp &amp; Email</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Status Keamanan</div>
+            <div class="kpi-val" style="color:var(--ok);">Lokal</div>
+            <div class="kpi-hint">Tanpa internet &amp; tanpa server</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Modul Utama DeskTune Suite</h2>
+                <p class="card-sub">Empat alat kantor tergabung dalam 1 file HTML mandiri.</p>
+              </div>
+            </div>
+            <div class="result-grid">
+              <div class="result-line">
+                <span><strong>WorkDesk Hub</strong> &mdash; Template, Kalkulator Kas/PPN/Margin, Laporan &amp; Pomodoro</span>
+                <button class="btn btn-sm" data-goto="templates" type="button">Buka</button>
+              </div>
+              <div class="result-line">
+                <span><strong>SheetPilot</strong> &mdash; Rapikan CSV/TSV WPS &amp; Excel + Anti Formula Injection</span>
+                <button class="btn btn-sm" data-goto="sheet" type="button">Buka</button>
+              </div>
+              <div class="result-line">
+                <span><strong>DocKit Lokal</strong> &mdash; Gambar ke PDF A4/F4 &amp; Script Batch Rename 2-Fase</span>
+                <button class="btn btn-sm" data-goto="dockit" type="button">Buka</button>
+              </div>
+              <div class="result-line">
+                <span><strong>DeskTune Windows</strong> &mdash; Builder skrip PowerShell 5.1+ aman &amp; Dry-Run</span>
+                <button class="btn btn-sm" data-goto="desktune" type="button">Buka</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Catatan Cepat / Scratchpad</h2>
+                <p class="card-sub">Tersimpan otomatis di browser ini.</p>
+              </div>
+              <button class="btn btn-sm" id="btn-copy-note" type="button">Salin</button>
+            </div>
+            <textarea id="quick-note" style="min-height:170px;" placeholder="Tulis catatan sementara, nomor antrian, pengingat telepon, atau daftar cek cepat..."></textarea>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Pengamanan Data &amp; Batas Sistem</h2>
+              <p class="card-sub">Prinsip keamanan agar bebas bug fatal dan aman untuk dokumen kantor.</p>
+            </div>
+            <button class="btn btn-sm btn-danger" id="btn-reset-all" type="button">Reset Semua Data</button>
+          </div>
+          <div class="grid-3">
+            <div class="callout callout-ok"><strong>Nol Kiriman Keluar</strong><br>CSP memblokir semua koneksi jaringan (<code>connect-src 'none'</code>). File CSV, gambar, dan laporan diproses 100% di memori PC.</div>
+            <div class="callout"><strong>Anti Formula &amp; XSS</strong><br>Seluruh tampilan memakai DOM teks aman (tanpa <code>innerHTML</code> dinamis), dan ekspor CSV melindungi awalan <code>= + - @</code>.</div>
+            <div class="callout"><strong>Skrip Reversible</strong><br>Skrip rename memakai rename 2-fase + <code>-LiteralPath</code> + undo otomatis, dan DeskTune aktif dalam mode <code>-DryRun</code> secara default.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: TEMPLATES -->
+      <section class="panel" id="panel-templates">
+        <div class="grid-asym">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Daftar Template</h2>
+                <p class="card-sub">Klik untuk mengisi variabel dan menyalin.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btn-tpl-new" type="button">+ Baru</button>
+            </div>
+            <div class="field">
+              <input type="search" id="tpl-search" placeholder="Cari judul, kategori, atau isi template...">
+            </div>
+            <div class="item-list" id="tpl-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="tpl-editor-heading">Preview &amp; Editor Template</h2>
+                <p class="card-sub">Variabel standar: <code>{nama}</code> <code>{tanggal}</code> <code>{nominal}</code> <code>{shift}</code> <code>{catatan}</code></p>
+              </div>
+              <button class="btn btn-sm btn-danger" id="btn-tpl-delete" type="button">Hapus</button>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="tpl-title">Judul Template</label>
+                <input type="text" id="tpl-title" maxlength="120" placeholder="Mis. Konfirmasi Pembayaran">
+              </div>
+              <div class="field">
+                <label class="field-label" for="tpl-cat">Kategori</label>
+                <input type="text" id="tpl-cat" maxlength="40" placeholder="Customer / Shift / Admin">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tpl-body">Isi Template</label>
+              <textarea id="tpl-body" style="min-height:110px;" placeholder="Halo {nama}, konfirmasi pembayaran {nominal} pada {tanggal}..."></textarea>
+            </div>
+
+            <div class="btn-row mb-12">
+              <button class="btn btn-sm btn-primary" id="btn-tpl-save" type="button">Simpan Template</button>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+
+            <div class="card-title mb-8">Isi Variabel (Preview Otomatis)</div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="field-label" for="var-nama">Nama</label>
+                <input type="text" id="var-nama" placeholder="Budi">
+              </div>
+              <div class="field">
+                <label class="field-label" for="var-tanggal">Tanggal</label>
+                <input type="text" id="var-tanggal" placeholder="18/12/2026">
+              </div>
+              <div class="field">
+                <label class="field-label" for="var-nominal">Nominal</label>
+                <input type="text" id="var-nominal" placeholder="Rp 150.000">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="var-shift">Shift / Divisi</label>
+                <input type="text" id="var-shift" placeholder="Pagi">
+              </div>
+              <div class="field">
+                <label class="field-label" for="var-catatan">Catatan</label>
+                <input type="text" id="var-catatan" placeholder="Lunas via QRIS">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="tpl-preview">Hasil Siap Kirim</label>
+              <textarea id="tpl-preview" readonly style="min-height:110px;"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ok" id="btn-tpl-copy" type="button">Salin Hasil Siap Kirim</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: CALC -->
+      <section class="panel" id="panel-calc">
+        <div class="subtabs" role="tablist">
+          <button class="subtab-btn active" data-subtab="calc-tax" type="button">Diskon &amp; PPN</button>
+          <button class="subtab-btn" data-subtab="calc-margin" type="button">Margin &amp; Harga Jual</button>
+          <button class="subtab-btn" data-subtab="calc-cash" type="button">Rekonsiliasi Kas Fisik</button>
+        </div>
+
+        <!-- Tax & Discount -->
+        <div class="subpanel active" id="sub-calc-tax">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title mb-12">Input Nominal &amp; Tarif</h2>
+              <div class="field">
+                <label class="field-label" for="tax-mode">Mode Perhitungan</label>
+                <select id="tax-mode">
+                  <option value="excl">Harga Belum Termasuk PPN (Diskon &rarr; +PPN)</option>
+                  <option value="incl">Harga Sudah Termasuk PPN (Hitung DPP Mundur)</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label" for="tax-subtotal">Subtotal / Harga (Rp)</label>
+                  <input type="text" id="tax-subtotal" inputmode="decimal" placeholder="1.000.000" value="1.000.000">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tax-qty">Jumlah (Qty)</label>
+                  <input type="number" id="tax-qty" min="1" step="1" value="1">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label" for="tax-disc">Diskon (%)</label>
+                  <input type="text" id="tax-disc" inputmode="decimal" value="0">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tax-rate">Tarif PPN (%)</label>
+                  <input type="text" id="tax-rate" inputmode="decimal" value="11">
+                </div>
+              </div>
+              <div class="btn-row">
+                <span style="font-size:12px;color:var(--text-soft);">Preset PPN:</span>
+                <button class="btn btn-sm" data-ppn="0" type="button">0% (Non-PKP)</button>
+                <button class="btn btn-sm" data-ppn="11" type="button">11%</button>
+                <button class="btn btn-sm" data-ppn="12" type="button">12%</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Rincian Pembayaran</h2>
+                <button class="btn btn-sm" id="btn-copy-tax" type="button">Salin Rincian</button>
+              </div>
+              <div class="result-grid" id="tax-results"></div>
+              <div class="callout mt-12">Perhitungan memakai pembulatan integer Rupiah dan mendukung input format Indonesia (contoh: <code>1.250.000</code> atau <code>10,5</code>%).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Margin & Markup -->
+        <div class="subpanel" id="sub-calc-margin">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title mb-12">Input Biaya &amp; Target</h2>
+              <div class="field">
+                <label class="field-label" for="mg-mode">Mode</label>
+                <select id="mg-mode">
+                  <option value="actual">Hitung Margin &amp; Profit dari Harga Jual</option>
+                  <option value="target-margin">Cari Harga Jual dari Target Margin (%)</option>
+                  <option value="target-markup">Cari Harga Jual dari Target Markup (%)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="mg-cost">Modal / HPP (Rp)</label>
+                <input type="text" id="mg-cost" inputmode="decimal" value="50.000">
+              </div>
+              <div class="field" id="mg-price-wrap">
+                <label class="field-label" for="mg-price">Harga Jual (Rp)</label>
+                <input type="text" id="mg-price" inputmode="decimal" value="75.000">
+              </div>
+              <div class="field" id="mg-pct-wrap" style="display:none;">
+                <label class="field-label" for="mg-pct">Target Persentase (%)</label>
+                <input type="text" id="mg-pct" inputmode="decimal" value="30">
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Hasil Analisis Profit</h2>
+                <button class="btn btn-sm" id="btn-copy-mg" type="button">Salin</button>
+              </div>
+              <div class="result-grid" id="mg-results"></div>
+              <div class="callout mt-12"><strong>Beda singkat:</strong> Margin dihitung dari <em>Harga Jual</em> (<code>Profit &divide; Harga Jual</code>), sedangkan Markup dihitung dari <em>Modal/HPP</em> (<code>Profit &divide; HPP</code>).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cash Reconciliation -->
+        <div class="subpanel" id="sub-calc-cash">
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Hitung Pecahan Uang Fisik</h2>
+                <button class="btn btn-sm" id="btn-cash-reset" type="button">Nolkan</button>
+              </div>
+              <div class="table-wrap" style="max-height:460px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Pecahan</th>
+                      <th style="width:130px;">Jumlah (Lbr/Kpg)</th>
+                      <th class="num">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cash-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Perbandingan Saldo Sistem</h2>
+                <button class="btn btn-sm" id="btn-copy-cash" type="button">Salin Rekap</button>
+              </div>
+              <div class="field">
+                <label class="field-label" for="cash-system">Saldo Kas di Sistem / POS (Rp)</label>
+                <input type="text" id="cash-system" inputmode="decimal" placeholder="0" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="cash-modal">Modal Awal Laci (Opsional, Rp)</label>
+                <input type="text" id="cash-modal" inputmode="decimal" value="0">
+              </div>
+              <div class="result-grid mt-12" id="cash-results"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: DAILY REPORT -->
+      <section class="panel" id="panel-report">
+        <div class="grid-asym">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Form Laporan Harian / Shift</h2>
+                <p class="card-sub">Tanggal memakai waktu lokal PC (bebas bug selisih zona waktu UTC).</p>
+              </div>
+              <button class="btn btn-sm" id="btn-rpt-clear" type="button">Bersihkan Form</button>
+            </div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="field-label" for="rpt-date">Tanggal</label>
+                <input type="date" id="rpt-date">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-staff">Nama / Petugas</label>
+                <input type="text" id="rpt-staff" placeholder="Ariya">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-shift">Shift / Divisi</label>
+                <input type="text" id="rpt-shift" placeholder="Pagi / Admin">
+              </div>
+            </div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="field-label" for="rpt-open">Saldo Awal (Rp)</label>
+                <input type="text" id="rpt-open" inputmode="decimal" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in">Pemasukan (Rp)</label>
+                <input type="text" id="rpt-in" inputmode="decimal" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-out">Pengeluaran (Rp)</label>
+                <input type="text" id="rpt-out" inputmode="decimal" value="0">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="rpt-tx">Jumlah Transaksi / Tiket</label>
+                <input type="number" id="rpt-tx" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-format">Format Output</label>
+                <select id="rpt-format">
+                  <option value="wa">WhatsApp (*bold* rapi)</option>
+                  <option value="plain">Teks Polos / Email</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rpt-done">Ringkasan Tugas Selesai</label>
+              <textarea id="rpt-done" style="min-height:74px;" placeholder="Satu poin per baris..."></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="rpt-issue">Kendala / Catatan</label>
+                <textarea id="rpt-issue" style="min-height:68px;" placeholder="Kosongkan jika lancar"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-next">Tindak Lanjut Besok</label>
+                <textarea id="rpt-next" style="min-height:68px;" placeholder="Stok, follow-up, dll."></textarea>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-rpt-save" type="button">Simpan ke Riwayat</button>
+              <button class="btn btn-ok" id="btn-rpt-copy" type="button">Salin Laporan</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title mb-8">Preview Siap Kirim</h2>
+            <textarea id="rpt-output" class="mono" readonly style="min-height:245px;"></textarea>
+            <div class="card-head mt-16">
+              <h2 class="card-title">Riwayat Tersimpan (Maks. 50)</h2>
+            </div>
+            <div class="item-list" id="rpt-history" style="max-height:240px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: TASKS & POMODORO -->
+      <section class="panel" id="panel-tasks">
+        <div class="grid-asym">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Checklist Tugas Harian</h2>
+                <p class="card-sub">Tersimpan otomatis; mendukung Undo hapus terakhir.</p>
+              </div>
+              <button class="btn btn-sm" id="btn-task-clear-done" type="button">Hapus Selesai</button>
+            </div>
+            <div class="field-row" style="grid-template-columns: minmax(0,1fr) 120px 100px;">
+              <input type="text" id="task-input" maxlength="200" placeholder="Tambah tugas baru (Tekan Enter)...">
+              <select id="task-priority">
+                <option value="Sedang">Sedang</option>
+                <option value="Tinggi">Tinggi</option>
+                <option value="Rendah">Rendah</option>
+              </select>
+              <button class="btn btn-primary" id="btn-task-add" type="button">Tambah</button>
+            </div>
+            <div class="btn-row mb-12 mt-12">
+              <button class="btn btn-sm" data-tfilter="all" type="button">Semua</button>
+              <button class="btn btn-sm" data-tfilter="open" type="button">Aktif</button>
+              <button class="btn btn-sm" data-tfilter="done" type="button">Selesai</button>
+              <input type="search" id="task-search" style="max-width:210px;margin-left:auto;" placeholder="Filter kata kunci...">
+            </div>
+            <div class="item-list" id="task-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Timer Fokus (Akurat Background)</h2>
+                <p class="card-sub">Menggunakan selisih waktu sistem agar tidak melambat saat pindah tab.</p>
+              </div>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pomo-sound" checked> Bunyi
+              </label>
+            </div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-sm" data-pomo="25" data-plabel="Fokus 25m" type="button">Fokus 25m</button>
+              <button class="btn btn-sm" data-pomo="50" data-plabel="Fokus 50m" type="button">Fokus 50m</button>
+              <button class="btn btn-sm" data-pomo="5" data-plabel="Istirahat 5m" type="button">Istirahat 5m</button>
+              <button class="btn btn-sm" data-pomo="15" data-plabel="Istirahat 15m" type="button">Istirahat 15m</button>
+            </div>
+            <div style="text-align:center;font-size:12px;color:var(--text-soft);margin-top:8px;" id="pomo-label">Fokus 25m</div>
+            <div class="timer-display" id="pomo-time">25:00</div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-primary" id="btn-pomo-start" type="button">Mulai</button>
+              <button class="btn" id="btn-pomo-reset" type="button">Reset</button>
+            </div>
+            <div class="callout mt-16" id="pomo-stats">Sesi fokus selesai hari ini: <strong>0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: SHEETPILOT -->
+      <section class="panel" id="panel-sheet">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">SheetPilot &mdash; Pembersih &amp; Rekap CSV / TSV</h2>
+              <p class="card-sub">Upload file <code>.csv</code>/<code>.tsv</code> atau tempel langsung dari WPS Office / Excel. Batas aman: 5 MB / 20.000 baris.</p>
+            </div>
+            <div class="btn-row">
+              <label class="btn btn-sm btn-primary drop-label" for="sheet-file">Pilih File CSV/TSV</label>
+              <input class="hidden-input" id="sheet-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+              <button class="btn btn-sm" id="btn-sheet-sample" type="button">Muat Contoh</button>
+              <button class="btn btn-sm" id="btn-sheet-parse" type="button">Proses Teks</button>
+              <button class="btn btn-sm" id="btn-sheet-reset" type="button">Reset Data Asli</button>
+            </div>
+          </div>
+          <textarea id="sheet-input" class="mono" style="min-height:110px;" placeholder="Tempel data CSV/TSV di sini (otomatis deteksi koma, titik koma, atau tab)..."></textarea>
+        </div>
+
+        <div class="grid-asym mt-16">
+          <div class="card">
+            <h2 class="card-title mb-12">Opsi Pembersihan Aman (Non-Destruktif)</h2>
+            <div class="grid-2">
+              <label class="check-line"><input type="checkbox" id="sp-trim" checked><span><strong>Trim &amp; Rapikan Spasi</strong><small>Hapus spasi awal/akhir dan spasi ganda.</small></span></label>
+              <label class="check-line"><input type="checkbox" id="sp-drop-empty" checked><span><strong>Hapus Baris Kosong</strong><small>Buang baris yang seluruh selnya kosong.</small></span></label>
+              <label class="check-line"><input type="checkbox" id="sp-dedup"><span><strong>Hapus Baris Duplikat</strong><small>Simpan kemunculan pertama saja.</small></span></label>
+              <label class="check-line"><input type="checkbox" id="sp-dedup-ci" checked><span><strong>Abaikan Huruf Besar/Kecil</strong><small>Berlaku saat menghapus duplikat.</small></span></label>
+            </div>
+            <div class="field-row-3 mt-12">
+              <div class="field">
+                <label class="field-label" for="sp-dedup-col">Kunci Duplikat</label>
+                <select id="sp-dedup-col"><option value="-1">Semua kolom</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="sp-num-col">Normalisasi Kolom Angka/Rp</label>
+                <select id="sp-num-col"><option value="-1">Tidak ada</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="sp-case-col">Ubah Huruf Kolom</label>
+                <select id="sp-case-col"><option value="-1">Tidak ada</option></select>
+              </div>
+            </div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="field-label" for="sp-case-mode">Mode Huruf</label>
+                <select id="sp-case-mode">
+                  <option value="title">Title Case</option>
+                  <option value="upper">UPPERCASE</option>
+                  <option value="lower">lowercase</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="sp-export-delim">Pemisah Ekspor CSV</label>
+                <select id="sp-export-delim">
+                  <option value=";">Titik koma (;) &mdash; Excel/WPS ID</option>
+                  <option value=",">Koma (,) &mdash; Standar Internasional</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <label class="check-line" style="width:100%;margin-bottom:0;"><input type="checkbox" id="sp-csv-guard" checked><span><strong>Guard CWE-1236</strong><small>Cegah formula berbahaya</small></span></label>
+              </div>
+            </div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-primary" id="btn-sp-apply" type="button">Terapkan Pembersihan</button>
+              <button class="btn btn-ok" id="btn-sp-download" type="button">Download CSV (UTF-8 BOM)</button>
+              <button class="btn" id="btn-sp-copy-tsv" type="button">Salin TSV ke Excel/WPS</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title mb-8">Ringkasan &amp; Statistik Kolom</h2>
+            <div id="sp-meta" class="callout mb-12">Belum ada data yang diproses.</div>
+            <div id="sp-stats" class="result-grid" style="max-height:245px;overflow:auto;"></div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head">
+            <h2 class="card-title">Preview Tabel Hasil (Maks. 150 baris ditampilkan)</h2>
+            <span class="badge" id="sp-row-badge">0 baris</span>
+          </div>
+          <div class="table-wrap" id="sp-table-wrap">
+            <div class="empty">Tempel teks CSV/TSV atau unggah file untuk melihat preview tabel.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: DOCKIT -->
+      <section class="panel" id="panel-dockit">
+        <div class="subtabs" role="tablist">
+          <button class="subtab-btn active" data-subtab="doc-pdf" type="button">Gambar / Scan &rarr; PDF Siap Cetak</button>
+          <button class="subtab-btn" data-subtab="doc-rename" type="button">Generator Batch Rename Aman</button>
+        </div>
+
+        <!-- Images to PDF -->
+        <div class="subpanel active" id="sub-doc-pdf">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Konversi Gambar ke PDF Lokal</h2>
+                <p class="card-sub">JPG, PNG, WebP (maks. 50 gambar). Diproses lokal lalu cetak via <em>Save as PDF</em> di Chrome/Edge.</p>
+              </div>
+              <div class="btn-row">
+                <label class="btn btn-primary btn-sm drop-label" for="pdf-images">+ Tambah Gambar</label>
+                <input class="hidden-input" id="pdf-images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <button class="btn btn-sm" id="btn-pdf-clear" type="button">Hapus Semua</button>
+                <button class="btn btn-ok btn-sm" id="btn-pdf-print" type="button">Cetak / Simpan PDF</button>
+              </div>
+            </div>
+            <div class="field-row-3" style="grid-template-columns: repeat(5, minmax(0,1fr));">
+              <div class="field">
+                <label class="field-label" for="pdf-size">Ukuran Kertas</label>
+                <select id="pdf-size">
+                  <option value="210mm 297mm">A4 (210&times;297 mm)</option>
+                  <option value="215mm 330mm">F4 / Folio (215&times;330 mm)</option>
+                  <option value="216mm 279mm">Letter (216&times;279 mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="pdf-orient">Orientasi</label>
+                <select id="pdf-orient">
+                  <option value="portrait">Portrait (Tegak)</option>
+                  <option value="landscape">Landscape (Mendatar)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="pdf-margin">Margin</label>
+                <select id="pdf-margin">
+                  <option value="8mm">8 mm (Standar)</option>
+                  <option value="0mm">0 mm (Tanpa Tepi)</option>
+                  <option value="15mm">15 mm (Lega)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="pdf-fit">Skala Gambar</label>
+                <select id="pdf-fit">
+                  <option value="contain">Utuh (Fit)</option>
+                  <option value="cover">Penuh (Crop)</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <label class="check-line" style="width:100%;margin-bottom:0;"><input type="checkbox" id="pdf-num" checked><span><strong>Nomor Halaman</strong></span></label>
+              </div>
+            </div>
+            <div id="pdf-img-grid" class="img-grid mt-12">
+              <div class="empty" style="grid-column:1/-1;">Belum ada gambar dipilih.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Rename Generator -->
+        <div class="subpanel" id="sub-doc-rename">
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Aturan Rename Massal</h2>
+                  <p class="card-sub">Browser hanya membaca <em>nama file</em> &mdash; tidak mengunggah isi dokumen.</p>
+                </div>
+                <label class="btn btn-sm btn-primary drop-label" for="ren-files">Baca Nama dari PC</label>
+                <input class="hidden-input" id="ren-files" type="file" multiple>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ren-input">Daftar Nama File Asli (satu nama per baris)</label>
+                <textarea id="ren-input" class="mono" style="min-height:110px;" placeholder="Laporan Januari?.pdf&#10;Scan Invoice (1).jpg&#10;CON.txt"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label" for="ren-folder">Path Folder Windows (untuk skrip .ps1)</label>
+                  <input type="text" id="ren-folder" placeholder="D:\Dokumen\Arsip">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ren-prefix">Prefix (dukung <code>{tanggal}</code>)</label>
+                  <input type="text" id="ren-prefix" placeholder="{tanggal}_">
+                </div>
+              </div>
+              <div class="field-row-3">
+                <div class="field">
+                  <label class="field-label" for="ren-base">Ganti Nama Dasar (opsional)</label>
+                  <input type="text" id="ren-base" placeholder="Kosong = pertahankan">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ren-seq-pos">Penomoran Urut</label>
+                  <select id="ren-seq-pos">
+                    <option value="suffix">Akhiran (_001)</option>
+                    <option value="none">Tanpa nomor</option>
+                    <option value="prefix">Awalan (001_)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ren-pad">Mulai / Digit</label>
+                  <div style="display:flex;gap:6px;">
+                    <input type="number" id="ren-start" min="0" value="1">
+                    <select id="ren-pad">
+                      <option value="3">3 digit</option>
+                      <option value="2">2 digit</option>
+                      <option value="4">4 digit</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row-3">
+                <div class="field">
+                  <label class="field-label" for="ren-find">Cari Teks (literal)</label>
+                  <input type="text" id="ren-find" placeholder="Mis. Copy of ">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ren-replace">Ganti Dengan</label>
+                  <input type="text" id="ren-replace" placeholder="">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ren-case">Format Nama</label>
+                  <select id="ren-case">
+                    <option value="keep">Biarkan</option>
+                    <option value="lower">huruf kecil</option>
+                    <option value="upper">HURUF BESAR</option>
+                    <option value="slug">spasi &rarr; underscore (_)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="check-line"><input type="checkbox" id="ren-dryrun" checked><span><strong>Mode Dry-Run Default (<code>$DryRun = $true</code>)</strong><small>Simulasi dulu tanpa mengubah file asli sampai Anda ubah ke <code>$false</code>.</small></span></label>
+              <div class="btn-row mt-12">
+                <button class="btn btn-ok" id="btn-ren-dl" type="button">Download Skrip .ps1</button>
+                <button class="btn" id="btn-ren-copy" type="button">Salin Skrip .ps1</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Preview Rename &amp; Cek Tabrakan</h2>
+                <span class="badge" id="ren-badge">0 file</span>
+              </div>
+              <div id="ren-warn" class="callout callout-ok mb-12">Otomatis sanitasi karakter ilegal Windows, nama terlarang (<code>CON</code>, <code>PRN</code>, <code>NUL</code>, dll.), tabrakan huruf besar/kecil, serta membuat skrip rollback <code>rename_undo_*.ps1</code>.</div>
+              <div class="table-wrap" style="max-height:360px;">
+                <table>
+                  <thead><tr><th>Nama Lama</th><th>Nama Baru</th><th>Catatan</th></tr></thead>
+                  <tbody id="ren-preview-rows"><tr><td colspan="3" style="text-align:center;color:var(--text-soft);">Masukkan nama file untuk melihat preview.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <h2 class="card-title mb-8">Pratinjau Skrip PowerShell 2-Fase (Aman untuk Windows PowerShell 5.1+)</h2>
+            <pre class="code-box" id="ren-script-out"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: DESKTUNE WINDOWS -->
+      <section class="panel" id="panel-desktune">
+        <div class="grid-asym">
+          <div class="card">
+            <h2 class="card-title mb-12">Konfigurator Skrip DeskTune (PowerShell 5.1+)</h2>
+            <div class="callout callout-warn mb-12">
+              <strong>Mengapa berupa generator skrip?</strong> Browser tidak boleh mengubah sistem Windows secara diam-diam. Skrip ini transparan, bisa diaudit sebelum dijalankan, kompatibel dengan Windows 10/11 bawaan, dan <strong>tidak menyentuh</strong> Defender, Windows Update, Print Spooler, driver jaringan, atau cookie/login browser.
+            </div>
+            <label class="check-line"><input type="checkbox" id="dt-dryrun" checked><span><strong>Mode Simulasi Aman (<code>$DryRun = $true</code>)</strong><small>Menampilkan perkiraan ukuran file &amp; aksi tanpa menghapus atau mengubah pengaturan.</small></span></label>
+            <label class="check-line"><input type="checkbox" id="dt-audit" checked><span><strong>Audit RAM, Top 10 Proses, Startup &amp; Disk</strong><small>Read-only; menyimpan laporan <code>DeskTune_Report_*.txt</code> di Desktop.</small></span></label>
+            <label class="check-line"><input type="checkbox" id="dt-temp" checked><span><strong>Bersihkan Temp Aman (&gt; 24 jam)</strong><small>Membersihkan <code>%TEMP%</code> user dan thumbnail cache; melewati file yang sedang dipakai.</small></span></label>
+            <label class="check-line"><input type="checkbox" id="dt-recycle"><span><strong>Kosongkan Recycle Bin (Opsional)</strong><small>Default mati agar tidak sengaja menghapus file yang masih perlu dipulihkan.</small></span></label>
+            <label class="check-line"><input type="checkbox" id="dt-dns"><span><strong>Refresh Cache DNS</strong><small>Menjalankan <code>Clear-DnsClientCache</code> tanpa mengubah konfigurasi IP kantor.</small></span></label>
+            <div class="field mt-12">
+              <label class="field-label" for="dt-power">Pengaturan Power Plan (Otomatis Backup GUID Lama)</label>
+              <select id="dt-power">
+                <option value="keep">Biarkan seperti semula</option>
+                <option value="balanced">Balanced (Hemat &amp; stabil)</option>
+                <option value="high">High Performance (Respons maksimal saat kerja berat)</option>
+              </select>
+            </div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-ok" id="btn-dt-dl" type="button">Download DeskTune-Run.ps1</button>
+              <button class="btn" id="btn-dt-copy" type="button">Salin Skrip</button>
+              <button class="btn" id="btn-dt-cmd" type="button">Salin Perintah Jalankan</button>
+            </div>
+            <div class="callout mt-12">
+              <strong>Cara menjalankan:</strong> Simpan <code>DeskTune-Run.ps1</code> ke folder pilihan, buka Terminal/PowerShell di folder itu, lalu jalankan:<br>
+              <code style="font-family:var(--mono);font-size:11.5px;word-break:break-all;">powershell -NoProfile -ExecutionPolicy Bypass -File ".\DeskTune-Run.ps1"</code>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Pratinjau Skrip PowerShell</h2>
+              <span class="badge badge-ok" id="dt-mode-badge">DRY-RUN AKTIF</span>
+            </div>
+            <pre class="code-box" id="dt-script-out" style="max-height:520px;"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="print-area" aria-hidden="true"></div>
+<div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================== CONSTANTS & SAFE DEFAULTS ======================== */
+  const STORAGE_KEY = 'desktune_suite_v1';
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+  const MAX_CSV_BYTES = 5 * 1024 * 1024;
+  const MAX_CSV_ROWS = 20000;
+  const MAX_PDF_IMAGES = 50;
+  const MAX_REPORTS = 50;
+
+  const PAGE_META = {
+    overview: ['Ringkasan Workspace', 'Satu file offline untuk produktivitas harian, olah data, dokumen, dan optimasi PC Windows.'],
+    templates: ['Template Balasan Cepat', 'Kelola pesan berulang dengan variabel dinamis dan salin satu klik.'],
+    calc: ['Kalkulator Operasional & Kas', 'Hitung diskon, PPN, margin/markup, serta rekonsiliasi uang fisik bebas galat desimal.'],
+    report: ['Generator Laporan Harian / Shift', 'Susun laporan kerja dan kas otomatis dalam format WhatsApp atau email.'],
+    tasks: ['Tugas Harian & Timer Fokus', 'Checklist prioritas lokal dipadu timer Pomodoro akurat saat pindah tab.'],
+    sheet: ['SheetPilot Data Cleaner', 'Parser RFC-4180 CSV/TSV untuk merapikan tabel Excel/WPS dan ekspor aman UTF-8 BOM.'],
+    dockit: ['DocKit Lokal', 'Konversi gambar ke PDF siap cetak dan buat skrip batch rename Windows 2-fase.'],
+    desktune: ['DeskTune Windows Studio', 'Rakit skrip PowerShell 5.1+ transparan untuk audit & optimasi ringan PC kantor.']
+  };
+
+  const DEFAULT_TEMPLATES = [
+    {
+      id: 'tpl-pay-ok',
+      title: 'Konfirmasi Pembayaran',
+      cat: 'Customer',
+      body: 'Halo {nama}, terima kasih. Pembayaran sebesar {nominal} pada {tanggal} sudah kami terima dengan status terverifikasi. Catatan: {catatan}.'
+    },
+    {
+      id: 'tpl-doc-req',
+      title: 'Permintaan Kelengkapan Dokumen',
+      cat: 'Admin',
+      body: 'Selamat siang {nama}, mohon bantuannya untuk melengkapi berkas terkait per tanggal {tanggal}. Catatan tambahan: {catatan}. Terima kasih atas kerja samanya.'
+    },
+    {
+      id: 'tpl-shift-handover',
+      title: 'Serah Terima Shift',
+      cat: 'Shift',
+      body: 'Izin serah terima tugas shift {shift} tanggal {tanggal} oleh {nama}. Total transaksi/kas tercatat: {nominal}. Catatan penting: {catatan}.'
+    }
+  ];
+
+  const CASH_DENOMS = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100];
+  const WINDOWS_RESERVED = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$/i;
+
+  function makeDefaultState() {
+    return {
+      version: 1,
+      theme: 'light',
+      note: '',
+      templates: DEFAULT_TEMPLATES.map(function (t) { return Object.assign({}, t); }),
+      tasks: [],
+      reports: [],
+      pomoDoneDate: getLocalDateISO(),
+      pomoDoneCount: 0
+    };
+  }
+
+  /* ======================== UTILITIES ======================== */
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      const keys = Object.keys(attrs);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k.startsWith('on')) continue; // hard block inline event handlers
+        if (k === 'className') {
+          node.className = String(v);
+        } else if (k === 'textContent') {
+          node.textContent = String(v);
+        } else if (k === 'style' && typeof v === 'object') {
+          const sk = Object.keys(v);
+          for (let j = 0; j < sk.length; j++) {
+            node.style[sk[j]] = v[sk[j]];
+          }
+        } else if (k === 'value') {
+          node.value = String(v);
+        } else if (k === 'checked') {
+          node.checked = Boolean(v);
+        } else if (k === 'disabled') {
+          node.disabled = Boolean(v);
+        } else if (k === 'selected') {
+          node.selected = Boolean(v);
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const arr = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < arr.length; i++) {
+        const c = arr[i];
+        if (c === null || c === undefined || c === false) continue;
+        node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+      }
+    }
+    return node;
+  }
+
+  function getLocalDateISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function getLocalDateID(iso) {
+    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const p = iso.split('-');
+      return p[2] + '/' + p[1] + '/' + p[0];
+    }
+    const d = new Date();
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+  }
+
+  function makeId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function formatIDR(num) {
+    if (!Number.isFinite(num)) return 'Rp 0';
+    const rounded = Math.round(num);
+    const sign = rounded < 0 ? '-' : '';
+    return sign + 'Rp ' + Math.abs(rounded).toLocaleString('id-ID');
+  }
+
+  function formatNumID(num, maxDec) {
+    if (!Number.isFinite(num)) return '0';
+    return num.toLocaleString('id-ID', { maximumFractionDigits: maxDec === undefined ? 2 : maxDec });
+  }
+
+  // Robust Indonesian + International numeric parser
+  function parseLocaleNumber(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+    let s = String(raw === null || raw === undefined ? '' : raw).trim();
+    if (!s) return NaN;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) {
+      neg = true;
+      s = s.slice(1, -1).trim();
+    }
+    // strip currency words/symbols and spaces
+    s = s.replace(/rp\.?|idr|,-|\s+/gi, '');
+    if (s.startsWith('-')) {
+      neg = true;
+      s = s.slice(1);
+    } else if (s.startsWith('+')) {
+      s = s.slice(1);
+    }
+    if (!s) return NaN;
+    const lastDot = s.lastIndexOf('.');
+    const lastComma = s.lastIndexOf(',');
+    if (lastDot !== -1 && lastComma !== -1) {
+      if (lastComma > lastDot) {
+        // ID style: 1.250.000,50
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        // US style: 1,250,000.50
+        s = s.replace(/,/g, '');
+      }
+    } else if (lastComma !== -1) {
+      const parts = s.split(',');
+      if (parts.length === 2 && parts[1].length !== 3) {
+        s = parts[0] + '.' + parts[1];
+      } else if (parts.every(function (p, i) { return i === 0 ? /^[1-9]\d{0,2}$/.test(p) : /^\d{3}$/.test(p); })) {
+        s = parts.join('');
+      } else {
+        s = s.replace(/,/g, '.');
+      }
+    } else if (lastDot !== -1) {
+      const parts = s.split('.');
+      if (parts.length > 2) {
+        s = parts.join('');
+      } else if (parts.length === 2 && parts[1].length === 3 && /^\d{1,3}$/.test(parts[0]) && parts[0] !== '0') {
+        s = parts.join('');
+      }
+    }
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    const val = Number(s);
+    if (!Number.isFinite(val)) return NaN;
+    return neg ? -val : val;
+  }
+
+  function toast(message, kind, actionLabel, onAction) {
+    const wrap = $('toast-wrap');
+    const t = el('div', { className: 'toast ' + (kind || '') }, [
+      el('span', { textContent: message })
+    ]);
+    if (actionLabel && typeof onAction === 'function') {
+      const b = el('button', { type: 'button', textContent: actionLabel });
+      b.addEventListener('click', function () {
+        onAction();
+        if (t.parentNode) t.parentNode.removeChild(t);
+      });
+      t.appendChild(b);
+    }
+    wrap.appendChild(t);
+    window.setTimeout(function () {
+      if (t.parentNode) t.parentNode.removeChild(t);
+    }, actionLabel ? 5500 : 2800);
+  }
+
+  function copyText(text) {
+    const value = String(text === null || text === undefined ? '' : text);
+    if (!value) {
+      toast('Tidak ada teks untuk disalin.', 'warn');
+      return;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(value).then(function () {
+        toast('Tersalin ke clipboard.', 'ok');
+      }).catch(function () {
+        fallbackCopy(value);
+      });
+    } else {
+      fallbackCopy(value);
+    }
+  }
+
+  function fallbackCopy(value) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        toast('Tersalin ke clipboard.', 'ok');
+      } else {
+        toast('Browser memblokir salin otomatis. Silakan blok lalu Ctrl+C.', 'warn');
+      }
+    } catch (_e) {
+      toast('Gagal menyalin otomatis. Gunakan Ctrl+C.', 'err');
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1800);
+  }
+
+  function downloadText(content, filename, mime) {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    downloadBlob(blob, filename);
+  }
+
+  function escapePsSingle(s) {
+    return String(s).replace(/'/g, "''");
+  }
+
+  /* ======================== SAFE STORAGE & VALIDATION ======================== */
+  let storageAvailable = true;
+
+  function loadState() {
+    const def = makeDefaultState();
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return sanitizeState(parsed);
+    } catch (e) {
+      storageAvailable = false;
+      updateStorageBadge(false);
+      return def;
+    }
+  }
+
+  function sanitizeState(obj) {
+    const clean = makeDefaultState();
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return clean;
+    clean.theme = obj.theme === 'dark' ? 'dark' : 'light';
+    clean.note = typeof obj.note === 'string' ? obj.note.slice(0, 50000) : '';
+    if (Array.isArray(obj.templates)) {
+      clean.templates = obj.templates.slice(0, 200).filter(function (t) {
+        return t && typeof t === 'object' && typeof t.title === 'string' && typeof t.body === 'string';
+      }).map(function (t) {
+        return {
+          id: typeof t.id === 'string' && t.id.length <= 64 ? t.id : makeId('tpl'),
+          title: t.title.slice(0, 120),
+          cat: typeof t.cat === 'string' ? t.cat.slice(0, 40) : 'Umum',
+          body: t.body.slice(0, 5000)
+        };
+      });
+    }
+    if (Array.isArray(obj.tasks)) {
+      clean.tasks = obj.tasks.slice(0, 500).filter(function (t) {
+        return t && typeof t === 'object' && typeof t.text === 'string';
+      }).map(function (t) {
+        const prio = (t.priority === 'Tinggi' || t.priority === 'Rendah') ? t.priority : 'Sedang';
+        return {
+          id: typeof t.id === 'string' && t.id.length <= 64 ? t.id : makeId('tsk'),
+          text: t.text.slice(0, 200),
+          priority: prio,
+          done: Boolean(t.done),
+          createdAt: typeof t.createdAt === 'string' ? t.createdAt.slice(0, 30) : getLocalDateISO()
+        };
+      });
+    }
+    if (Array.isArray(obj.reports)) {
+      clean.reports = obj.reports.slice(0, MAX_REPORTS).filter(function (r) {
+        return r && typeof r === 'object' && typeof r.text === 'string';
+      }).map(function (r) {
+        return {
+          id: typeof r.id === 'string' && r.id.length <= 64 ? r.id : makeId('rpt'),
+          date: typeof r.date === 'string' ? r.date.slice(0, 20) : getLocalDateISO(),
+          staff: typeof r.staff === 'string' ? r.staff.slice(0, 60) : '-',
+          shift: typeof r.shift === 'string' ? r.shift.slice(0, 40) : '-',
+          text: r.text.slice(0, 10000)
+        };
+      });
+    }
+    const today = getLocalDateISO();
+    if (obj.pomoDoneDate === today && Number.isInteger(obj.pomoDoneCount) && obj.pomoDoneCount >= 0 && obj.pomoDoneCount < 200) {
+      clean.pomoDoneDate = today;
+      clean.pomoDoneCount = obj.pomoDoneCount;
+    }
+    return clean;
+  }
+
+  function updateStorageBadge(ok) {
+    const dot = $('storage-dot');
+    const txt = $('storage-text');
+    if (ok) {
+      dot.className = 'dot-ok';
+      txt.textContent = 'Penyimpanan lokal aktif';
+    } else {
+      dot.className = 'dot-warn';
+      txt.textContent = 'Mode memori sementara';
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageAvailable = true;
+      updateStorageBadge(true);
+    } catch (_e) {
+      storageAvailable = false;
+      updateStorageBadge(false);
+    }
+    updateOverviewKPIs();
+  }
+
+  const state = loadState();
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    $('btn-theme').textContent = state.theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+  }
+
+  function updateOverviewKPIs() {
+    const open = state.tasks.filter(function (t) { return !t.done; }).length;
+    const done = state.tasks.length - open;
+    $('kpi-tasks-open').textContent = String(open);
+    $('kpi-tasks-done').textContent = done + ' tugas selesai';
+    $('kpi-templates').textContent = String(state.templates.length);
+    $('kpi-reports').textContent = String(state.reports.length);
+    $('pill-templates').textContent = String(state.templates.length);
+    $('pill-reports').textContent = String(state.reports.length);
+    $('pill-tasks').textContent = String(open);
+    $('pomo-stats').replaceChildren(
+      document.createTextNode('Sesi fokus selesai hari ini: '),
+      el('strong', { textContent: String(state.pomoDoneDate === getLocalDateISO() ? state.pomoDoneCount : 0) })
+    );
+  }
+
+  /* ======================== NAVIGATION ======================== */
+  function showPanel(panelKey) {
+    if (!PAGE_META[panelKey]) return;
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-panel') === panelKey);
+    });
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + panelKey);
+    });
+    $('page-title').textContent = PAGE_META[panelKey][0];
+    $('page-subtitle').textContent = PAGE_META[panelKey][1];
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showPanel(btn.getAttribute('data-panel'));
+    });
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showPanel(btn.getAttribute('data-goto'));
+    });
+  });
+
+  document.querySelectorAll('.subtab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-subtab');
+      const bar = btn.parentElement;
+      const container = bar.parentElement;
+      bar.querySelectorAll('.subtab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      container.querySelectorAll('.subpanel').forEach(function (sp) { sp.classList.toggle('active', sp.id === 'sub-' + target); });
+    });
+  });
+
+  $('btn-theme').addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+  });
+
+  $('btn-quick-report').addEventListener('click', function () {
+    showPanel('report');
+  });
+
+  /* ======================== BACKUP / IMPORT / RESET ======================== */
+  $('btn-export-all').addEventListener('click', function () {
+    const payload = JSON.stringify(state, null, 2);
+    downloadText(payload, 'DeskTune-Backup-' + getLocalDateISO() + '.json', 'application/json;charset=utf-8');
+    toast('Backup JSON diunduh.', 'ok');
+  });
+
+  $('input-import-all').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      toast('Ukuran file backup melebihi batas 2 MB.', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const raw = JSON.parse(String(reader.result || ''), function (key, value) {
+          if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+          return value;
+        });
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('Struktur JSON tidak valid');
+        }
+        const clean = sanitizeState(raw);
+        Object.assign(state, clean);
+        saveState();
+        applyTheme();
+        $('quick-note').value = state.note;
+        selectedTplId = state.templates[0] ? state.templates[0].id : null;
+        renderTemplates();
+        loadSelectedTemplateToEditor();
+        renderTasks();
+        renderReportHistory();
+        toast('Data berhasil dipulihkan dari backup.', 'ok');
+      } catch (_err) {
+        toast('File backup rusak atau bukan format JSON DeskTune.', 'err');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  $('btn-reset-all').addEventListener('click', function () {
+    if (!window.confirm('Hapus semua template kustom, tugas, riwayat laporan, dan catatan di browser ini?')) return;
+    const def = makeDefaultState();
+    Object.assign(state, def);
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+    saveState();
+    applyTheme();
+    $('quick-note').value = '';
+    selectedTplId = state.templates[0] ? state.templates[0].id : null;
+    renderTemplates();
+    loadSelectedTemplateToEditor();
+    renderTasks();
+    renderReportHistory();
+    toast('Seluruh data dikembalikan ke awal.', 'ok');
+  });
+
+  /* ======================== SCRATCHPAD ======================== */
+  let noteSaveTimer = null;
+  $('quick-note').value = state.note;
+  $('quick-note').addEventListener('input', function () {
+    state.note = $('quick-note').value.slice(0, 50000);
+    if (noteSaveTimer) window.clearTimeout(noteSaveTimer);
+    noteSaveTimer = window.setTimeout(saveState, 300);
+  });
+  $('btn-copy-note').addEventListener('click', function () {
+    copyText($('quick-note').value);
+  });
+
+  /* ======================== MODULE 1A: TEMPLATES ======================== */
+  let selectedTplId = state.templates[0] ? state.templates[0].id : null;
+
+  function renderTemplatePreview() {
+    const vars = {
+      nama: $('var-nama').value || '{nama}',
+      tanggal: $('var-tanggal').value || getLocalDateID(),
+      nominal: $('var-nominal').value || '{nominal}',
+      shift: $('var-shift').value || '{shift}',
+      catatan: $('var-catatan').value || '-'
+    };
+    const body = $('tpl-body').value || '';
+    // Single-pass replacement prevents recursive replacement and $& corruption
+    const out = body.replace(/\{([a-zA-Z0-9_]+)\}/g, function (match, key) {
+      return Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : match;
+    });
+    $('tpl-preview').value = out;
+  }
+
+  function renderTemplates() {
+    const q = $('tpl-search').value.trim().toLowerCase();
+    const list = $('tpl-list');
+    const items = state.templates.filter(function (t) {
+      if (!q) return true;
+      return t.title.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.body.toLowerCase().includes(q);
+    });
+    if (!items.length) {
+      list.replaceChildren(el('div', { className: 'empty', textContent: 'Tidak ada template cocok.' }));
+      return;
+    }
+    const nodes = items.map(function (t) {
+      const card = el('div', { className: 'item-card' + (t.id === selectedTplId ? ' selected' : '') }, [
+        el('div', { className: 'item-card-head' }, [
+          el('span', { className: 'item-card-title', textContent: t.title }),
+          el('span', { className: 'badge badge-primary', textContent: t.cat || 'Umum' })
+        ]),
+        el('div', { className: 'item-card-preview', textContent: t.body })
+      ]);
+      card.addEventListener('click', function () {
+        selectedTplId = t.id;
+        renderTemplates();
+        loadSelectedTemplateToEditor();
+      });
+      return card;
+    });
+    list.replaceChildren.apply(list, nodes);
+  }
+
+  function loadSelectedTemplateToEditor() {
+    const tpl = state.templates.find(function (t) { return t.id === selectedTplId; });
+    if (!tpl) {
+      $('tpl-title').value = '';
+      $('tpl-cat').value = 'Umum';
+      $('tpl-body').value = '';
+      $('btn-tpl-delete').disabled = true;
+      renderTemplatePreview();
+      return;
+    }
+    $('tpl-title').value = tpl.title;
+    $('tpl-cat').value = tpl.cat;
+    $('tpl-body').value = tpl.body;
+    $('btn-tpl-delete').disabled = false;
+    renderTemplatePreview();
+  }
+
+  $('tpl-search').addEventListener('input', renderTemplates);
+  ['tpl-body', 'var-nama', 'var-tanggal', 'var-nominal', 'var-shift', 'var-catatan'].forEach(function (id) {
+    $(id).addEventListener('input', renderTemplatePreview);
+  });
+
+  $('btn-tpl-new').addEventListener('click', function () {
+    selectedTplId = null;
+    $('tpl-title').value = '';
+    $('tpl-cat').value = 'Umum';
+    $('tpl-body').value = '';
+    $('btn-tpl-delete').disabled = true;
+    renderTemplates();
+    renderTemplatePreview();
+    $('tpl-title').focus();
+  });
+
+  $('btn-tpl-save').addEventListener('click', function () {
+    const title = $('tpl-title').value.trim();
+    const cat = $('tpl-cat').value.trim() || 'Umum';
+    const body = $('tpl-body').value.trim();
+    if (!title || !body) {
+      toast('Judul dan isi template wajib diisi.', 'warn');
+      return;
+    }
+    const existing = state.templates.find(function (t) { return t.id === selectedTplId; });
+    if (existing) {
+      existing.title = title;
+      existing.cat = cat;
+      existing.body = body;
+      toast('Template diperbarui.', 'ok');
+    } else {
+      const id = makeId('tpl');
+      state.templates.unshift({ id: id, title: title, cat: cat, body: body });
+      selectedTplId = id;
+      toast('Template baru ditambahkan.', 'ok');
+    }
+    saveState();
+    renderTemplates();
+    loadSelectedTemplateToEditor();
+  });
+
+  $('btn-tpl-delete').addEventListener('click', function () {
+    if (!selectedTplId) return;
+    state.templates = state.templates.filter(function (t) { return t.id !== selectedTplId; });
+    selectedTplId = state.templates[0] ? state.templates[0].id : null;
+    saveState();
+    renderTemplates();
+    loadSelectedTemplateToEditor();
+    toast('Template dihapus.', 'ok');
+  });
+
+  $('btn-tpl-copy').addEventListener('click', function () {
+    copyText($('tpl-preview').value);
+  });
+
+  /* ======================== MODULE 1B: CALCULATOR ======================== */
+  let lastTaxText = '';
+  let lastMgText = '';
+  let lastCashText = '';
+
+  function renderResultLines(container, rows) {
+    const nodes = rows.map(function (r) {
+      return el('div', { className: 'result-line' + (r.total ? ' total' : '') }, [
+        el('span', { textContent: r.label }),
+        el('span', { textContent: r.value, style: r.color ? { color: r.color } : undefined })
+      ]);
+    });
+    container.replaceChildren.apply(container, nodes);
+  }
+
+  function calcTax() {
+    const mode = $('tax-mode').value;
+    const rawSub = parseLocaleNumber($('tax-subtotal').value);
+    const qtyRaw = Number($('tax-qty').value);
+    const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? Math.floor(qtyRaw) : 1;
+    const discPct = parseLocaleNumber($('tax-disc').value);
+    const ppnPct = parseLocaleNumber($('tax-rate').value);
+
+    const sub = Number.isFinite(rawSub) && rawSub >= 0 ? rawSub * qty : NaN;
+    const dPct = Number.isFinite(discPct) ? Math.min(100, Math.max(0, discPct)) : 0;
+    const pPct = Number.isFinite(ppnPct) ? Math.min(100, Math.max(0, ppnPct)) : 0;
+
+    if (!Number.isFinite(sub)) {
+      renderResultLines($('tax-results'), [{ label: 'Status', value: 'Masukkan nominal angka yang valid', total: false }]);
+      lastTaxText = '';
+      return;
+    }
+
+    let discAmt = 0;
+    let dpp = 0;
+    let ppnAmt = 0;
+    let grand = 0;
+
+    if (mode === 'excl') {
+      discAmt = Math.round(sub * (dPct / 100));
+      dpp = Math.round(sub - discAmt);
+      ppnAmt = Math.round(dpp * (pPct / 100));
+      grand = dpp + ppnAmt;
+    } else {
+      discAmt = Math.round(sub * (dPct / 100));
+      grand = Math.round(sub - discAmt);
+      dpp = Math.round(grand / (1 + pPct / 100));
+      ppnAmt = grand - dpp;
+    }
+
+    const rows = [
+      { label: 'Subtotal (' + qty + 'x)', value: formatIDR(sub) },
+      { label: 'Diskon (' + formatNumID(dPct, 2) + '%)', value: '-' + formatIDR(discAmt) },
+      { label: 'DPP (Dasar Pengenaan Pajak)', value: formatIDR(dpp) },
+      { label: 'PPN (' + formatNumID(pPct, 2) + '%)', value: formatIDR(ppnAmt) },
+      { label: 'Total Akhir', value: formatIDR(grand), total: true }
+    ];
+    renderResultLines($('tax-results'), rows);
+    lastTaxText = rows.map(function (r) { return r.label + ': ' + r.value; }).join('\n');
+  }
+
+  ['tax-mode', 'tax-subtotal', 'tax-qty', 'tax-disc', 'tax-rate'].forEach(function (id) {
+    $(id).addEventListener('input', calcTax);
+    $(id).addEventListener('change', calcTax);
+  });
+  document.querySelectorAll('[data-ppn]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $('tax-rate').value = btn.getAttribute('data-ppn');
+      calcTax();
+    });
+  });
+  $('btn-copy-tax').addEventListener('click', function () { copyText(lastTaxText); });
+
+  function calcMargin() {
+    const mode = $('mg-mode').value;
+    $('mg-price-wrap').style.display = mode === 'actual' ? 'block' : 'none';
+    $('mg-pct-wrap').style.display = mode === 'actual' ? 'none' : 'block';
+
+    const cost = parseLocaleNumber($('mg-cost').value);
+    if (!Number.isFinite(cost) || cost < 0) {
+      renderResultLines($('mg-results'), [{ label: 'Status', value: 'Masukkan HPP / Modal yang valid' }]);
+      lastMgText = '';
+      return;
+    }
+
+    let sell = 0;
+    let profit = 0;
+    let marginPct = 0;
+    let markupPct = 0;
+
+    if (mode === 'actual') {
+      sell = parseLocaleNumber($('mg-price').value);
+      if (!Number.isFinite(sell) || sell < 0) {
+        renderResultLines($('mg-results'), [{ label: 'Status', value: 'Masukkan Harga Jual yang valid' }]);
+        lastMgText = '';
+        return;
+      }
+      profit = Math.round(sell - cost);
+      marginPct = sell > 0 ? (profit / sell) * 100 : 0;
+      markupPct = cost > 0 ? (profit / cost) * 100 : 0;
+    } else if (mode === 'target-margin') {
+      const target = parseLocaleNumber($('mg-pct').value);
+      if (!Number.isFinite(target) || target < 0 || target >= 100) {
+        renderResultLines($('mg-results'), [{ label: 'Status', value: 'Target margin harus di antara 0 dan < 100%' }]);
+        lastMgText = '';
+        return;
+      }
+      sell = Math.round(cost / (1 - target / 100));
+      profit = Math.round(sell - cost);
+      marginPct = sell > 0 ? (profit / sell) * 100 : 0;
+      markupPct = cost > 0 ? (profit / cost) * 100 : 0;
+    } else {
+      const target = parseLocaleNumber($('mg-pct').value);
+      if (!Number.isFinite(target) || target < 0) {
+        renderResultLines($('mg-results'), [{ label: 'Status', value: 'Target markup harus >= 0%' }]);
+        lastMgText = '';
+        return;
+      }
+      sell = Math.round(cost * (1 + target / 100));
+      profit = Math.round(sell - cost);
+      marginPct = sell > 0 ? (profit / sell) * 100 : 0;
+      markupPct = cost > 0 ? (profit / cost) * 100 : 0;
+    }
+
+    const rows = [
+      { label: 'Modal / HPP', value: formatIDR(cost) },
+      { label: 'Harga Jual', value: formatIDR(sell), total: mode !== 'actual' },
+      { label: 'Laba / Profit Kotor', value: formatIDR(profit), color: profit < 0 ? 'var(--danger)' : 'var(--ok)', total: mode === 'actual' },
+      { label: 'Margin (% dari Harga Jual)', value: formatNumID(marginPct, 2) + '%' },
+      { label: 'Markup (% dari HPP)', value: formatNumID(markupPct, 2) + '%' }
+    ];
+    renderResultLines($('mg-results'), rows);
+    lastMgText = rows.map(function (r) { return r.label + ': ' + r.value; }).join('\n');
+  }
+
+  ['mg-mode', 'mg-cost', 'mg-price', 'mg-pct'].forEach(function (id) {
+    $(id).addEventListener('input', calcMargin);
+    $(id).addEventListener('change', calcMargin);
+  });
+  $('btn-copy-mg').addEventListener('click', function () { copyText(lastMgText); });
+
+  // Cash Reconciliation
+  const cashCounts = {};
+  CASH_DENOMS.forEach(function (d) { cashCounts[d] = 0; });
+
+  function buildCashTable() {
+    const tbody = $('cash-rows');
+    const trs = CASH_DENOMS.map(function (d) {
+      const input = el('input', {
+        type: 'number',
+        min: '0',
+        step: '1',
+        value: '0',
+        id: 'denom-' + d,
+        'aria-label': 'Jumlah pecahan ' + d
+      });
+      const subCell = el('td', { className: 'num', id: 'denom-sub-' + d, textContent: 'Rp 0' });
+      input.addEventListener('input', function () {
+        const n = Math.floor(Number(input.value));
+        cashCounts[d] = Number.isFinite(n) && n >= 0 ? n : 0;
+        subCell.textContent = formatIDR(cashCounts[d] * d);
+        calcCash();
+      });
+      return el('tr', null, [
+        el('td', { textContent: formatIDR(d) }),
+        el('td', null, input),
+        subCell
+      ]);
+    });
+    tbody.replaceChildren.apply(tbody, trs);
+  }
+
+  function calcCash() {
+    let totalPhys = 0;
+    CASH_DENOMS.forEach(function (d) { totalPhys += cashCounts[d] * d; });
+    const sysRaw = parseLocaleNumber($('cash-system').value);
+    const modRaw = parseLocaleNumber($('cash-modal').value);
+    const sysVal = Number.isFinite(sysRaw) ? Math.round(sysRaw) : 0;
+    const modVal = Number.isFinite(modRaw) ? Math.round(modRaw) : 0;
+    const target = sysVal + modVal;
+    const diff = totalPhys - target;
+    let status = 'PAS';
+    let color = 'var(--ok)';
+    if (diff > 0) { status = 'LEBIH +' + formatIDR(diff); color = 'var(--warn)'; }
+    if (diff < 0) { status = 'KURANG ' + formatIDR(diff); color = 'var(--danger)'; }
+
+    const rows = [
+      { label: 'Total Uang Fisik', value: formatIDR(totalPhys), total: true },
+      { label: 'Saldo Sistem / POS', value: formatIDR(sysVal) },
+      { label: 'Modal Awal Laci', value: formatIDR(modVal) },
+      { label: 'Total Seharusnya', value: formatIDR(target) },
+      { label: 'Selisih / Status', value: status, color: color }
+    ];
+    renderResultLines($('cash-results'), rows);
+    const detailLines = CASH_DENOMS
+      .filter(function (d) { return cashCounts[d] > 0; })
+      .map(function (d) { return formatIDR(d) + ' x ' + cashCounts[d] + ' = ' + formatIDR(cashCounts[d] * d); });
+    lastCashText = ['Rekonsiliasi Kas (' + getLocalDateID() + ')']
+      .concat(detailLines.length ? ['---'].concat(detailLines) : [])
+      .concat(['---'], rows.map(function (r) { return r.label + ': ' + r.value; }))
+      .join('\n');
+  }
+
+  $('cash-system').addEventListener('input', calcCash);
+  $('cash-modal').addEventListener('input', calcCash);
+  $('btn-cash-reset').addEventListener('click', function () {
+    CASH_DENOMS.forEach(function (d) {
+      cashCounts[d] = 0;
+      $('denom-' + d).value = '0';
+      $('denom-sub-' + d).textContent = 'Rp 0';
+    });
+    calcCash();
+  });
+  $('btn-copy-cash').addEventListener('click', function () { copyText(lastCashText); });
+
+  /* ======================== MODULE 1C: DAILY REPORT ======================== */
+  $('rpt-date').value = getLocalDateISO();
+
+  function buildReportText() {
+    const dateID = getLocalDateID($('rpt-date').value);
+    const staff = $('rpt-staff').value.trim() || '-';
+    const shift = $('rpt-shift').value.trim() || '-';
+    const open = parseLocaleNumber($('rpt-open').value);
+    const inc = parseLocaleNumber($('rpt-in').value);
+    const out = parseLocaleNumber($('rpt-out').value);
+    const openV = Number.isFinite(open) ? Math.round(open) : 0;
+    const incV = Number.isFinite(inc) ? Math.round(inc) : 0;
+    const outV = Number.isFinite(out) ? Math.round(out) : 0;
+    const closeV = openV + incV - outV;
+    const tx = Math.max(0, Math.floor(Number($('rpt-tx').value) || 0));
+    const wa = $('rpt-format').value === 'wa';
+    const b = function (t) { return wa ? '*' + t + '*' : t; };
+    const formatLines = function (txt) {
+      const lines = txt.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      return lines.length ? lines.map(function (l) { return '- ' + l; }).join('\n') : '- Tidak ada';
+    };
+
+    const output = [
+      b('LAPORAN HARIAN / SHIFT'),
+      'Tanggal: ' + dateID,
+      'Petugas: ' + staff,
+      'Shift/Divisi: ' + shift,
+      '',
+      b('Ringkasan Kas & Transaksi'),
+      'Saldo Awal : ' + formatIDR(openV),
+      'Pemasukan  : ' + formatIDR(incV),
+      'Pengeluaran: ' + formatIDR(outV),
+      'Saldo Akhir: ' + formatIDR(closeV),
+      'Transaksi  : ' + tx,
+      '',
+      b('Tugas Selesai'),
+      formatLines($('rpt-done').value),
+      '',
+      b('Kendala / Catatan'),
+      formatLines($('rpt-issue').value),
+      '',
+      b('Tindak Lanjut Besok'),
+      formatLines($('rpt-next').value)
+    ].join('\n');
+    $('rpt-output').value = output;
+  }
+
+  ['rpt-date', 'rpt-staff', 'rpt-shift', 'rpt-open', 'rpt-in', 'rpt-out', 'rpt-tx', 'rpt-format', 'rpt-done', 'rpt-issue', 'rpt-next'].forEach(function (id) {
+    $(id).addEventListener('input', buildReportText);
+    $(id).addEventListener('change', buildReportText);
+  });
+
+  function renderReportHistory() {
+    const box = $('rpt-history');
+    if (!state.reports.length) {
+      box.replaceChildren(el('div', { className: 'empty', textContent: 'Belum ada riwayat laporan.' }));
+      return;
+    }
+    const nodes = state.reports.map(function (r) {
+      const btnCopy = el('button', { className: 'btn btn-sm', type: 'button', textContent: 'Salin' });
+      btnCopy.addEventListener('click', function (ev) { ev.stopPropagation(); copyText(r.text); });
+      const btnDel = el('button', { className: 'btn btn-sm btn-danger', type: 'button', textContent: 'Hapus' });
+      btnDel.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        state.reports = state.reports.filter(function (x) { return x.id !== r.id; });
+        saveState();
+        renderReportHistory();
+      });
+      const card = el('div', { className: 'item-card' }, [
+        el('div', { className: 'item-card-head' }, [
+          el('span', { className: 'item-card-title', textContent: getLocalDateID(r.date) + ' · ' + r.staff }),
+          el('span', { className: 'badge', textContent: r.shift })
+        ]),
+        el('div', { className: 'btn-row' }, [btnCopy, btnDel])
+      ]);
+      card.addEventListener('click', function () {
+        $('rpt-output').value = r.text;
+        toast('Riwayat dimuat ke kotak preview.');
+      });
+      return card;
+    });
+    box.replaceChildren.apply(box, nodes);
+  }
+
+  $('btn-rpt-save').addEventListener('click', function () {
+    buildReportText();
+    state.reports.unshift({
+      id: makeId('rpt'),
+      date: $('rpt-date').value || getLocalDateISO(),
+      staff: $('rpt-staff').value.trim() || '-',
+      shift: $('rpt-shift').value.trim() || '-',
+      text: $('rpt-output').value
+    });
+    if (state.reports.length > MAX_REPORTS) state.reports.length = MAX_REPORTS;
+    saveState();
+    renderReportHistory();
+    toast('Laporan tersimpan di riwayat.', 'ok');
+  });
+
+  $('btn-rpt-copy').addEventListener('click', function () { copyText($('rpt-output').value); });
+  $('btn-rpt-clear').addEventListener('click', function () {
+    $('rpt-open').value = '0';
+    $('rpt-in').value = '0';
+    $('rpt-out').value = '0';
+    $('rpt-tx').value = '0';
+    $('rpt-done').value = '';
+    $('rpt-issue').value = '';
+    $('rpt-next').value = '';
+    buildReportText();
+  });
+
+  /* ======================== MODULE 1D: TASKS & POMODORO ======================== */
+  let taskFilter = 'all';
+  let lastDeletedTask = null;
+
+  function renderTasks() {
+    const q = $('task-search').value.trim().toLowerCase();
+    const list = $('task-list');
+    const filtered = state.tasks.filter(function (t) {
+      if (taskFilter === 'open' && t.done) return false;
+      if (taskFilter === 'done' && !t.done) return false;
+      if (q && !t.text.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (!filtered.length) {
+      list.replaceChildren(el('div', { className: 'empty', textContent: 'Tidak ada tugas di tampilan ini.' }));
+      return;
+    }
+    const prioRank = { Tinggi: 0, Sedang: 1, Rendah: 2 };
+    filtered.sort(function (a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (prioRank[a.priority] || 1) - (prioRank[b.priority] || 1);
+    });
+    const nodes = filtered.map(function (t) {
+      const cb = el('input', { type: 'checkbox', checked: t.done, 'aria-label': 'Tandai selesai' });
+      cb.addEventListener('change', function () {
+        t.done = cb.checked;
+        saveState();
+        renderTasks();
+      });
+      const badgeCls = t.priority === 'Tinggi' ? 'badge-danger' : (t.priority === 'Rendah' ? 'badge-ok' : 'badge-warn');
+      const delBtn = el('button', { className: 'btn btn-sm btn-danger', type: 'button', textContent: 'Hapus' });
+      delBtn.addEventListener('click', function () {
+        lastDeletedTask = Object.assign({}, t);
+        state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+        saveState();
+        renderTasks();
+        toast('Tugas dihapus.', 'warn', 'Urungkan', function () {
+          if (lastDeletedTask) {
+            state.tasks.unshift(lastDeletedTask);
+            lastDeletedTask = null;
+            saveState();
+            renderTasks();
+          }
+        });
+      });
+      return el('div', { className: 'task-row' + (t.done ? ' done' : '') }, [
+        cb,
+        el('span', { className: 'task-text', textContent: t.text }),
+        el('span', { className: 'badge ' + badgeCls, textContent: t.priority }),
+        delBtn
+      ]);
+    });
+    list.replaceChildren.apply(list, nodes);
+  }
+
+  function addTask() {
+    const text = $('task-input').value.trim();
+    if (!text) return;
+    state.tasks.unshift({
+      id: makeId('tsk'),
+      text: text.slice(0, 200),
+      priority: $('task-priority').value,
+      done: false,
+      createdAt: getLocalDateISO()
+    });
+    $('task-input').value = '';
+    saveState();
+    renderTasks();
+  }
+
+  $('btn-task-add').addEventListener('click', addTask);
+  $('task-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addTask();
+    }
+  });
+  $('task-search').addEventListener('input', renderTasks);
+  $('btn-task-clear-done').addEventListener('click', function () {
+    const before = state.tasks.length;
+    state.tasks = state.tasks.filter(function (t) { return !t.done; });
+    if (state.tasks.length < before) {
+      saveState();
+      renderTasks();
+      toast('Tugas selesai dibersihkan.', 'ok');
+    }
+  });
+  document.querySelectorAll('[data-tfilter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      taskFilter = btn.getAttribute('data-tfilter');
+      document.querySelectorAll('[data-tfilter]').forEach(function (b) {
+        b.classList.toggle('btn-primary', b === btn);
+      });
+      renderTasks();
+    });
+  });
+  // Highlight default filter
+  document.querySelector('[data-tfilter="all"]').classList.add('btn-primary');
+
+  // Accurate timestamp-based Pomodoro timer
+  const BASE_TITLE = document.title;
+  let pomoDurationSec = 25 * 60;
+  let pomoRemainingSec = 25 * 60;
+  let pomoEndMs = null;
+  let pomoInterval = null;
+  let pomoLabelText = 'Fokus 25m';
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function playChime() {
+    if (!$('pomo-sound').checked) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+      window.setTimeout(function () { if (ctx.close) ctx.close(); }, 900);
+    } catch (_e) {}
+  }
+
+  function renderPomo() {
+    $('pomo-time').textContent = formatMMSS(pomoRemainingSec);
+    $('pomo-label').textContent = pomoLabelText;
+    if (pomoEndMs !== null) {
+      document.title = '[' + formatMMSS(pomoRemainingSec) + '] DeskTune Suite';
+    } else {
+      document.title = BASE_TITLE;
+    }
+  }
+
+  function stopPomoInterval() {
+    if (pomoInterval !== null) {
+      window.clearInterval(pomoInterval);
+      pomoInterval = null;
+    }
+  }
+
+  function tickPomo() {
+    if (pomoEndMs === null) return;
+    const left = (pomoEndMs - Date.now()) / 1000;
+    if (left <= 0) {
+      stopPomoInterval();
+      pomoEndMs = null;
+      pomoRemainingSec = 0;
+      $('btn-pomo-start').textContent = 'Mulai';
+      playChime();
+      if (pomoLabelText.startsWith('Fokus')) {
+        const today = getLocalDateISO();
+        if (state.pomoDoneDate !== today) {
+          state.pomoDoneDate = today;
+          state.pomoDoneCount = 0;
+        }
+        state.pomoDoneCount += 1;
+        saveState();
+        toast('Sesi fokus selesai! Waktunya istirahat sejenak.', 'ok');
+      } else {
+        toast('Istirahat selesai! Siap lanjut fokus.', 'ok');
+      }
+      renderPomo();
+    } else {
+      pomoRemainingSec = left;
+      renderPomo();
+    }
+  }
+
+  $('btn-pomo-start').addEventListener('click', function () {
+    if (pomoEndMs !== null) {
+      pomoRemainingSec = Math.max(0, (pomoEndMs - Date.now()) / 1000);
+      pomoEndMs = null;
+      stopPomoInterval();
+      $('btn-pomo-start').textContent = 'Lanjut';
+      renderPomo();
+    } else {
+      if (pomoRemainingSec <= 0) pomoRemainingSec = pomoDurationSec;
+      pomoEndMs = Date.now() + pomoRemainingSec * 1000;
+      $('btn-pomo-start').textContent = 'Jeda';
+      pomoInterval = window.setInterval(tickPomo, 250);
+      renderPomo();
+    }
+  });
+
+  $('btn-pomo-reset').addEventListener('click', function () {
+    stopPomoInterval();
+    pomoEndMs = null;
+    pomoRemainingSec = pomoDurationSec;
+    $('btn-pomo-start').textContent = 'Mulai';
+    renderPomo();
+  });
+
+  document.querySelectorAll('[data-pomo]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stopPomoInterval();
+      pomoEndMs = null;
+      pomoDurationSec = Number(btn.getAttribute('data-pomo')) * 60;
+      pomoRemainingSec = pomoDurationSec;
+      pomoLabelText = btn.getAttribute('data-plabel');
+      $('btn-pomo-start').textContent = 'Mulai';
+      renderPomo();
+    });
+  });
+
+  /* ======================== MODULE 2: SHEETPILOT ======================== */
+  let spRawRows = [];
+  let spCleanRows = [];
+  let spDetectedDelim = ',';
+
+  function detectDelimiter(text) {
+    const sample = text.replace(/^\uFEFF/, '').split(/\r?\n/).slice(0, 20).filter(function (l) { return l.trim().length > 0; });
+    if (!sample.length) return ',';
+    const cands = [',', ';', '\t'];
+    let best = ',';
+    let bestScore = -1;
+    for (let c = 0; c < cands.length; c++) {
+      const ch = cands[c];
+      const counts = sample.map(function (line) {
+        let inQ = false;
+        let cnt = 0;
+        for (let i = 0; i < line.length; i++) {
+          const cur = line[i];
+          if (cur === '"') {
+            if (inQ && line[i + 1] === '"') { i++; } else { inQ = !inQ; }
+          } else if (cur === ch && !inQ) {
+            cnt++;
+          }
+        }
+        return cnt;
+      });
+      const nonZero = counts.filter(function (n) { return n > 0; }).length;
+      if (nonZero === 0) continue;
+      const first = counts[0];
+      const consistent = counts.filter(function (n) { return n === first; }).length;
+      const score = consistent * 3 + nonZero + Math.min(first, 10) * 0.2;
+      if (score > bestScore) {
+        bestScore = score;
+        best = ch;
+      }
+    }
+    return best;
+  }
+
+  // RFC-4180 compliant state-machine parser
+  function parseDelimited(input, delim) {
+    const text = String(input || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"' && field.length === 0) {
+          inQuotes = true;
+        } else if (ch === delim) {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+          if (text[i + 1] === '\n') i++;
+          if (rows.length > MAX_CSV_ROWS) throw new Error('Baris melebihi batas aman ' + MAX_CSV_ROWS.toLocaleString('id-ID') + ' baris.');
+        } else if (ch === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+          if (rows.length > MAX_CSV_ROWS) throw new Error('Baris melebihi batas aman ' + MAX_CSV_ROWS.toLocaleString('id-ID') + ' baris.');
+        } else {
+          field += ch;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    // Normalize column count rectangularly
+    let maxCols = 0;
+    for (let r = 0; r < rows.length; r++) {
+      if (rows[r].length > maxCols) maxCols = rows[r].length;
+    }
+    for (let r = 0; r < rows.length; r++) {
+      while (rows[r].length < maxCols) rows[r].push('');
+    }
+    return rows;
+  }
+
+  function toTitleCase(s) {
+    return s.toLowerCase().replace(/\S+/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  }
+
+  function safeCsvCell(val, delim, guardFormula) {
+    let s = String(val === null || val === undefined ? '' : val);
+    if (guardFormula && s.length > 0) {
+      const trimmedStart = s.replace(/^\s+/, '');
+      const firstRaw = s.charAt(0);
+      const firstEff = trimmedStart.charAt(0);
+      const isPureSignedNum = /^[+-]?\d+([.,]\d+)?$/.test(s.trim());
+      if ((firstRaw === '\t' || firstRaw === '\r' || firstEff === '=' || firstEff === '+' || firstEff === '-' || firstEff === '@') && !isPureSignedNum) {
+        s = "'" + s;
+      }
+    }
+    if (s.includes('"') || s.includes(delim) || s.includes('\n') || s.includes('\r')) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function populateColumnSelectors(header) {
+    ['sp-dedup-col', 'sp-num-col', 'sp-case-col'].forEach(function (id) {
+      const sel = $(id);
+      const firstLabel = id === 'sp-dedup-col' ? 'Semua kolom' : 'Tidak ada';
+      const opts = [el('option', { value: '-1', textContent: firstLabel })];
+      header.forEach(function (h, idx) {
+        opts.push(el('option', { value: String(idx), textContent: (h || ('Kolom ' + (idx + 1))) }));
+      });
+      sel.replaceChildren.apply(sel, opts);
+    });
+  }
+
+  function renderSheetStats(rows) {
+    const statsBox = $('sp-stats');
+    if (rows.length < 2) {
+      statsBox.replaceChildren(el('div', { className: 'empty', textContent: 'Butuh minimal 1 baris header + 1 baris data.' }));
+      return;
+    }
+    const header = rows[0];
+    const data = rows.slice(1);
+    const statCards = [];
+    for (let c = 0; c < header.length; c++) {
+      const nums = [];
+      let nonEmpty = 0;
+      for (let r = 0; r < data.length; r++) {
+        const raw = String(data[r][c] || '').trim();
+        if (!raw) continue;
+        nonEmpty++;
+        const n = parseLocaleNumber(raw);
+        if (Number.isFinite(n)) nums.push(n);
+      }
+      if (nonEmpty > 0 && nums.length / nonEmpty >= 0.7) {
+        nums.sort(function (a, b) { return a - b; });
+        const sum = nums.reduce(function (acc, v) { return acc + v; }, 0);
+        const avg = sum / nums.length;
+        const mid = Math.floor(nums.length / 2);
+        const med = nums.length % 2 === 0 ? (nums[mid - 1] + nums[mid]) / 2 : nums[mid];
+        statCards.push(el('div', { className: 'callout' }, [
+          el('strong', { textContent: header[c] || ('Kolom ' + (c + 1)) }),
+          el('div', { textContent: 'Valid: ' + nums.length + '/' + nonEmpty + ' · Total: ' + formatNumID(sum, 2) }),
+          el('div', { textContent: 'Rata-rata: ' + formatNumID(avg, 2) + ' · Median: ' + formatNumID(med, 2) }),
+          el('div', { textContent: 'Min: ' + formatNumID(nums[0], 2) + ' · Max: ' + formatNumID(nums[nums.length - 1], 2) })
+        ]));
+      }
+    }
+    if (!statCards.length) {
+      statsBox.replaceChildren(el('div', { className: 'empty', textContent: 'Tidak ada kolom numerik yang terdeteksi otomatis.' }));
+    } else {
+      statsBox.replaceChildren.apply(statsBox, statCards);
+    }
+  }
+
+  function renderSheetTable(rows) {
+    const wrap = $('sp-table-wrap');
+    if (!rows.length) {
+      wrap.replaceChildren(el('div', { className: 'empty', textContent: 'Tidak ada data untuk ditampilkan.' }));
+      $('sp-row-badge').textContent = '0 baris';
+      return;
+    }
+    const header = rows[0];
+    const bodyRows = rows.slice(1, 151);
+    const thead = el('thead', null, el('tr', null, header.map(function (h, i) {
+      return el('th', { textContent: h || ('Kolom ' + (i + 1)) });
+    })));
+    const tbody = el('tbody', null, bodyRows.map(function (r) {
+      return el('tr', null, r.map(function (cell) {
+        return el('td', { textContent: cell, title: cell });
+      }));
+    }));
+    wrap.replaceChildren(el('table', null, [thead, tbody]));
+    const dataCount = Math.max(0, rows.length - 1);
+    $('sp-row-badge').textContent = dataCount + ' baris data' + (dataCount > 150 ? ' (150 ditampilkan)' : '');
+  }
+
+  function applySheetCleaning() {
+    if (!spRawRows.length) {
+      toast('Belum ada data untuk dibersihkan.', 'warn');
+      return;
+    }
+    const doTrim = $('sp-trim').checked;
+    const doDropEmpty = $('sp-drop-empty').checked;
+    const doDedup = $('sp-dedup').checked;
+    const dedupCI = $('sp-dedup-ci').checked;
+    const dedupCol = Number($('sp-dedup-col').value);
+    const numCol = Number($('sp-num-col').value);
+    const caseCol = Number($('sp-case-col').value);
+    const caseMode = $('sp-case-mode').value;
+
+    const header = spRawRows[0].map(function (h) {
+      return doTrim ? h.replace(/\s+/g, ' ').trim() : h;
+    });
+    const out = [header];
+    const seen = new Set();
+    let droppedEmpty = 0;
+    let droppedDup = 0;
+    let numFixed = 0;
+
+    for (let r = 1; r < spRawRows.length; r++) {
+      const row = spRawRows[r].map(function (cell, c) {
+        let v = cell;
+        if (doTrim) v = v.replace(/\s+/g, ' ').trim();
+        if (c === caseCol && v) {
+          v = caseMode === 'upper' ? v.toUpperCase() : (caseMode === 'lower' ? v.toLowerCase() : toTitleCase(v));
+        }
+        if (c === numCol && v) {
+          const parsed = parseLocaleNumber(v);
+          if (Number.isFinite(parsed)) {
+            v = String(parsed);
+            numFixed++;
+          }
+        }
+        return v;
+      });
+      if (doDropEmpty && row.every(function (v) { return String(v).trim() === ''; })) {
+        droppedEmpty++;
+        continue;
+      }
+      if (doDedup) {
+        const keyRaw = dedupCol >= 0 && dedupCol < row.length ? row[dedupCol] : row.join('\u0001');
+        const key = dedupCI ? keyRaw.toLowerCase() : keyRaw;
+        if (seen.has(key)) {
+          droppedDup++;
+          continue;
+        }
+        seen.add(key);
+      }
+      out.push(row);
+    }
+
+    spCleanRows = out;
+    const delimName = spDetectedDelim === '\t' ? 'Tab (TSV)' : (spDetectedDelim === ';' ? 'Titik koma (;)' : 'Koma (,)');
+    $('sp-meta').textContent = 'Pemisah terdeteksi: ' + delimName + ' · Asal: ' + Math.max(0, spRawRows.length - 1) +
+      ' baris · Bersih: ' + Math.max(0, spCleanRows.length - 1) + ' baris · Dihapus kosong: ' + droppedEmpty +
+      ' · Duplikat dibuang: ' + droppedDup + (numCol >= 0 ? (' · Angka dinormalisasi: ' + numFixed) : '');
+    renderSheetTable(spCleanRows);
+    renderSheetStats(spCleanRows);
+  }
+
+  function loadSheetFromText(raw) {
+    if (!raw || !raw.trim()) {
+      toast('Teks CSV/TSV masih kosong.', 'warn');
+      return;
+    }
+    try {
+      spDetectedDelim = detectDelimiter(raw);
+      spRawRows = parseDelimited(raw, spDetectedDelim);
+      if (!spRawRows.length) return;
+      populateColumnSelectors(spRawRows[0]);
+      applySheetCleaning();
+      toast('Data berhasil diparsing (' + Math.max(0, spRawRows.length - 1) + ' baris).', 'ok');
+    } catch (err) {
+      toast(err.message || 'Gagal membaca data CSV/TSV.', 'err');
+    }
+  }
+
+  $('btn-sheet-parse').addEventListener('click', function () {
+    loadSheetFromText($('sheet-input').value);
+  });
+  $('btn-sp-apply').addEventListener('click', applySheetCleaning);
+  $('btn-sheet-reset').addEventListener('click', function () {
+    if (!spRawRows.length) return;
+    $('sp-trim').checked = false;
+    $('sp-drop-empty').checked = false;
+    $('sp-dedup').checked = false;
+    $('sp-num-col').value = '-1';
+    $('sp-case-col').value = '-1';
+    applySheetCleaning();
+    toast('Menampilkan data mentah asli.');
+  });
+
+  $('sheet-file').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_CSV_BYTES) {
+      toast('Ukuran file melebihi batas aman 5 MB.', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      const txt = String(reader.result || '');
+      $('sheet-input').value = txt.length > 200000 ? txt.slice(0, 200000) : txt;
+      loadSheetFromText(txt);
+      if (txt.length > 200000) {
+        toast('File besar dimuat penuh ke memori (preview teks dipotong 200K karakter).', 'warn');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  $('btn-sheet-sample').addEventListener('click', function () {
+    const sample = [
+      'Tanggal;Nama Pelanggan;Produk;Qty;Nominal',
+      '2026-12-16;  budi   santoso ;Paket A;2;Rp 150.000,-',
+      '2026-12-16;Budi Santoso;Paket A;2;Rp 150.000,-',
+      ';;;;',
+      '2026-12-17;siti  aminah;Paket B;1;Rp 85.000',
+      '2026-12-18;Andi Wijaya;Paket C;3;Rp 240.000'
+    ].join('\n');
+    $('sheet-input').value = sample;
+    $('sp-dedup').checked = true;
+    loadSheetFromText(sample);
+  });
+
+  $('btn-sp-download').addEventListener('click', function () {
+    if (!spCleanRows.length) { toast('Tidak ada data untuk diunduh.', 'warn'); return; }
+    const delim = $('sp-export-delim').value;
+    const guard = $('sp-csv-guard').checked;
+    const lines = spCleanRows.map(function (r) {
+      return r.map(function (c) { return safeCsvCell(c, delim, guard); }).join(delim);
+    });
+    // UTF-8 BOM makes Excel/WPS Windows open Indonesian characters & columns cleanly
+    downloadText('\uFEFF' + lines.join('\r\n'), 'SheetPilot-Clean-' + getLocalDateISO() + '.csv', 'text/csv;charset=utf-8');
+    toast('CSV bersih (UTF-8 BOM) diunduh.', 'ok');
+  });
+
+  $('btn-sp-copy-tsv').addEventListener('click', function () {
+    if (!spCleanRows.length) { toast('Tidak ada data untuk disalin.', 'warn'); return; }
+    const guard = $('sp-csv-guard').checked;
+    const tsv = spCleanRows.map(function (r) {
+      return r.map(function (c) {
+        let s = String(c === null || c === undefined ? '' : c).replace(/[\t\r\n]+/g, ' ');
+        if (guard && s.length > 0 && /^\s*[=+\-@]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s.trim())) {
+          s = "'" + s;
+        }
+        return s;
+      }).join('\t');
+    }).join('\n');
+    copyText(tsv);
+  });
+
+  /* ======================== MODULE 3A: IMAGES -> PDF ======================== */
+  const pdfImages = []; // { id, name, url, rot }
+
+  function renderPdfImages() {
+    const grid = $('pdf-img-grid');
+    if (!pdfImages.length) {
+      grid.replaceChildren(el('div', { className: 'empty', style: { gridColumn: '1 / -1' }, textContent: 'Belum ada gambar dipilih.' }));
+      return;
+    }
+    const cards = pdfImages.map(function (img, idx) {
+      const btnUp = el('button', { className: 'btn btn-sm', type: 'button', textContent: '←', disabled: idx === 0, title: 'Geser kiri' });
+      const btnDn = el('button', { className: 'btn btn-sm', type: 'button', textContent: '→', disabled: idx === pdfImages.length - 1, title: 'Geser kanan' });
+      const btnRot = el('button', { className: 'btn btn-sm', type: 'button', textContent: '↻', title: 'Putar 90°' });
+      const btnDel = el('button', { className: 'btn btn-sm btn-danger', type: 'button', textContent: '×', title: 'Hapus' });
+
+      btnUp.addEventListener('click', function () {
+        if (idx === 0) return;
+        const tmp = pdfImages[idx - 1];
+        pdfImages[idx - 1] = pdfImages[idx];
+        pdfImages[idx] = tmp;
+        renderPdfImages();
+      });
+      btnDn.addEventListener('click', function () {
+        if (idx >= pdfImages.length - 1) return;
+        const tmp = pdfImages[idx + 1];
+        pdfImages[idx + 1] = pdfImages[idx];
+        pdfImages[idx] = tmp;
+        renderPdfImages();
+      });
+      btnRot.addEventListener('click', function () {
+        img.rot = (img.rot + 90) % 360;
+        renderPdfImages();
+      });
+      btnDel.addEventListener('click', function () {
+        URL.revokeObjectURL(img.url);
+        pdfImages.splice(idx, 1);
+        renderPdfImages();
+      });
+
+      return el('div', { className: 'img-card' }, [
+        el('div', { className: 'img-thumb-box' }, [
+          el('img', { src: img.url, alt: img.name, style: { transform: 'rotate(' + img.rot + 'deg)' } })
+        ]),
+        el('div', { className: 'img-name', textContent: (idx + 1) + '. ' + img.name, title: img.name }),
+        el('div', { className: 'btn-row' }, [btnUp, btnDn, btnRot, btnDel])
+      ]);
+    });
+    grid.replaceChildren.apply(grid, cards);
+  }
+
+  $('pdf-images').addEventListener('change', function (e) {
+    const files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    let added = 0;
+    let skipped = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (!allowed.includes(f.type)) { skipped++; continue; }
+      if (pdfImages.length >= MAX_PDF_IMAGES) {
+        toast('Batas maksimal ' + MAX_PDF_IMAGES + ' gambar per dokumen tercapai.', 'warn');
+        break;
+      }
+      pdfImages.push({ id: makeId('img'), name: f.name, url: URL.createObjectURL(f), rot: 0 });
+      added++;
+    }
+    if (added) renderPdfImages();
+    if (skipped) toast(skipped + ' file dilewati (hanya JPG, PNG, WebP).', 'warn');
+  });
+
+  $('btn-pdf-clear').addEventListener('click', function () {
+    pdfImages.forEach(function (i) { URL.revokeObjectURL(i.url); });
+    pdfImages.length = 0;
+    renderPdfImages();
+  });
+
+  $('btn-pdf-print').addEventListener('click', function () {
+    if (!pdfImages.length) {
+      toast('Tambahkan minimal 1 gambar terlebih dahulu.', 'warn');
+      return;
+    }
+    const sizeRaw = $('pdf-size').value.split(' ');
+    const orient = $('pdf-orient').value;
+    const w = orient === 'landscape' ? sizeRaw[1] : sizeRaw[0];
+    const h = orient === 'landscape' ? sizeRaw[0] : sizeRaw[1];
+    const margin = $('pdf-margin').value;
+    const fit = $('pdf-fit').value;
+    const showNum = $('pdf-num').checked;
+
+    $('dynamic-print-style').textContent = '@page { size: ' + w + ' ' + h + '; margin: 0; }';
+    const area = $('print-area');
+    const pages = pdfImages.map(function (im, idx) {
+      const side = (im.rot === 90 || im.rot === 270);
+      const imgStyle = side
+        ? { maxWidth: 'calc(' + h + ' - ' + margin + ' * 2 - 12mm)', maxHeight: 'calc(' + w + ' - ' + margin + ' * 2)', objectFit: fit, transform: 'rotate(' + im.rot + 'deg)' }
+        : { width: fit === 'cover' ? '100%' : 'auto', height: fit === 'cover' ? '100%' : 'auto', maxWidth: '100%', maxHeight: '100%', objectFit: fit, transform: im.rot ? ('rotate(' + im.rot + 'deg)') : 'none' };
+      const children = [
+        el('div', { className: 'print-img-wrap' }, [
+          el('img', { src: im.url, alt: im.name, style: imgStyle })
+        ])
+      ];
+      if (showNum) {
+        children.push(el('div', { className: 'print-footer', textContent: 'Halaman ' + (idx + 1) + ' / ' + pdfImages.length }));
+      }
+      return el('div', { className: 'print-page', style: { width: w, height: h, padding: margin } }, children);
+    });
+    area.replaceChildren.apply(area, pages);
+    window.print();
+  });
+
+  /* ======================== MODULE 3B: BATCH RENAME ======================== */
+  function splitFileName(name) {
+    const clean = String(name || '').trim();
+    const dot = clean.lastIndexOf('.');
+    // Preserve dotfiles like .env or .gitignore
+    if (dot <= 0) return { stem: clean, ext: '' };
+    return { stem: clean.slice(0, dot), ext: clean.slice(dot) };
+  }
+
+  function sanitizeWinName(name) {
+    let s = String(name || '');
+    s = s.replace(/[\x00-\x1F\\/:*?"<>|]/g, '_');
+    s = s.replace(/^\s+/, '').replace(/[. ]+$/g, '');
+    if (!s) s = 'file';
+    return s;
+  }
+
+  function buildBatchRename() {
+    const rawLines = $('ren-input').value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    const tbody = $('ren-preview-rows');
+    if (!rawLines.length) {
+      tbody.replaceChildren(el('tr', null, el('td', { colSpan: '3', textContent: 'Masukkan nama file untuk melihat preview.', style: { textAlign: 'center', color: 'var(--text-soft)' } })));
+      $('ren-badge').textContent = '0 file';
+      $('ren-warn').className = 'callout callout-ok mb-12';
+      $('ren-warn').textContent = 'Otomatis sanitasi karakter ilegal Windows, nama terlarang (CON, PRN, NUL, dll.), tabrakan huruf besar/kecil, serta membuat skrip rollback 2-fase rename_undo_*.ps1.';
+      $('ren-script-out').textContent = '# Masukkan daftar nama file untuk menghasilkan skrip PowerShell.';
+      return '';
+    }
+
+    const folderRaw = $('ren-folder').value.trim() || 'C:\\Ganti\\Path\\Folder';
+    const prefixRaw = $('ren-prefix').value.replace(/\{tanggal\}/g, getLocalDateISO());
+    const baseOverride = $('ren-base').value.trim();
+    const seqPos = $('ren-seq-pos').value;
+    const seqStart = Math.max(0, Math.floor(Number($('ren-start').value) || 0));
+    const seqPad = Number($('ren-pad').value) || 3;
+    const findStr = $('ren-find').value;
+    const repStr = $('ren-replace').value;
+    const caseMode = $('ren-case').value;
+    const dryRun = $('ren-dryrun').checked;
+
+    const usedLower = new Set();
+    let fixedCount = 0;
+    let collideCount = 0;
+    const mappings = [];
+
+    const trs = rawLines.map(function (orig, idx) {
+      const notes = [];
+      if (/[\\/]/.test(orig)) {
+        notes.push('Mengandung path (cek ulang)');
+        fixedCount++;
+      }
+      const parts = splitFileName(orig);
+      let stem = baseOverride || parts.stem;
+      if (!baseOverride && findStr) {
+        stem = stem.split(findStr).join(repStr); // literal safe replace (no ReDoS)
+      }
+      if (caseMode === 'lower') stem = stem.toLowerCase();
+      else if (caseMode === 'upper') stem = stem.toUpperCase();
+      else if (caseMode === 'slug') stem = stem.replace(/\s+/g, '_');
+
+      const seq = String(seqStart + idx).padStart(seqPad, '0');
+      if (seqPos === 'prefix') stem = seq + '_' + stem;
+      else if (seqPos === 'suffix') stem = stem + '_' + seq;
+
+      stem = prefixRaw + stem;
+      const beforeSan = stem + parts.ext;
+      stem = sanitizeWinName(stem);
+      let ext = parts.ext.replace(/[\x00-\x1F\\/:*?"<>|]/g, '_').replace(/[. ]+$/g, '');
+      if (beforeSan !== stem + ext) {
+        notes.push('Sanitasi karakter Windows');
+        fixedCount++;
+      }
+      if (WINDOWS_RESERVED.test(stem)) {
+        stem = stem + '_file';
+        notes.push('Nama terlarang Windows dihindari');
+        fixedCount++;
+      }
+
+      let finalName = stem + ext;
+      if (usedLower.has(finalName.toLowerCase())) {
+        let suffix = 2;
+        while (usedLower.has((stem + '_' + suffix + ext).toLowerCase())) suffix++;
+        finalName = stem + '_' + suffix + ext;
+        notes.push('Auto-hindari duplikat');
+        collideCount++;
+      }
+      usedLower.add(finalName.toLowerCase());
+      mappings.push({ oldName: orig, newName: finalName });
+
+      return el('tr', null, [
+        el('td', { textContent: orig, title: orig }),
+        el('td', { textContent: finalName, title: finalName }),
+        el('td', { textContent: orig === finalName ? 'Tetap' : (notes.join(', ') || 'OK') })
+      ]);
+    });
+
+    tbody.replaceChildren.apply(tbody, trs);
+    $('ren-badge').textContent = rawLines.length + ' file';
+    const warnEl = $('ren-warn');
+    if (collideCount > 0 || fixedCount > 0) {
+      warnEl.className = 'callout callout-warn mb-12';
+      warnEl.textContent = 'Catatan keamanan: ' + fixedCount + ' nama disanitasi dari aturan Windows, ' + collideCount + ' potensi tabrakan nama otomatis diberi akhiran unik.';
+    } else {
+      warnEl.className = 'callout callout-ok mb-12';
+      warnEl.textContent = 'Aman: tidak ada tabrakan nama atau karakter ilegal Windows terdeteksi.';
+    }
+
+    const psMapLines = mappings
+      .filter(function (m) { return m.oldName !== m.newName; })
+      .map(function (m) {
+        return "    [PSCustomObject]@{ Old = '" + escapePsSingle(m.oldName) + "'; New = '" + escapePsSingle(m.newName) + "' }";
+      });
+
+    const script = [
+      '# DeskTune DocKit - Safe 2-Phase Batch Rename Script (PowerShell 5.1+)',
+      '# Generated: ' + getLocalDateISO(),
+      '$ErrorActionPreference = "Stop"',
+      '$Folder = \'' + escapePsSingle(folderRaw) + '\'',
+      '$DryRun = ' + (dryRun ? '$true' : '$false') + '  # Ubah ke $false setelah yakin hasil preview benar',
+      '',
+      'if (-not (Test-Path -LiteralPath $Folder -PathType Container)) {',
+      '    Write-Error "Folder tidak ditemukan: $Folder"',
+      '    exit 1',
+      '}',
+      '',
+      '$Plan = @(',
+      psMapLines.length ? psMapLines.join(",\n") : "    # Tidak ada perubahan nama",
+      ')',
+      '',
+      'if ($Plan.Count -eq 0) { Write-Host "Tidak ada file yang perlu diubah."; exit 0 }',
+      '',
+      'if ($DryRun) {',
+      '    Write-Host "[DRY-RUN] Preview perubahan (tidak ada file diubah):" -ForegroundColor Yellow',
+      '    foreach ($item in $Plan) {',
+      '        $src = Join-Path -Path $Folder -ChildPath $item.Old',
+      '        $exists = Test-Path -LiteralPath $src -PathType Leaf',
+      '        $status = if ($exists) { "SIAP" } else { "TIDAK DITEMUKAN" }',
+      '        Write-Host ("  [{0}] {1} -> {2}" -f $status, $item.Old, $item.New)',
+      '    }',
+      '    Write-Host "Set `$DryRun = `$false untuk mengeksekusi." -ForegroundColor Cyan',
+      '    exit 0',
+      '}',
+      '',
+      '$Stamp = Get-Date -Format "yyyyMMdd_HHmmss"',
+      '$UndoPath = Join-Path -Path $Folder -ChildPath ("rename_undo_" + $Stamp + ".ps1")',
+      '$Staged = @()',
+      '$UndoMap = @()',
+      '',
+      '# Validasi pra-eksekusi & Rename 2-fase (anti tabrakan tukar nama)',
+      'try {',
+      '    foreach ($item in $Plan) {',
+      '        $src = Join-Path -Path $Folder -ChildPath $item.Old',
+      '        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) {',
+      '            throw ("File tidak ditemukan: " + $item.Old)',
+      '        }',
+      '        $dst = Join-Path -Path $Folder -ChildPath $item.New',
+      '        $inPlanOld = ($Plan | Where-Object { $_.Old -ieq $item.New }).Count -gt 0',
+      '        if ((Test-Path -LiteralPath $dst) -and (-not $inPlanOld)) {',
+      '            throw ("Target sudah ada dan bukan bagian rencana: " + $item.New)',
+      '        }',
+      '    }',
+      '    foreach ($item in $Plan) {',
+      '        $src = Join-Path -Path $Folder -ChildPath $item.Old',
+      '        $tmpName = ".__dt_tmp_" + [guid]::NewGuid().ToString("N")',
+      '        Rename-Item -LiteralPath $src -NewName $tmpName',
+      '        $Staged += [PSCustomObject]@{ Tmp = $tmpName; Old = $item.Old; New = $item.New }',
+      '    }',
+      '    # Phase 2: Rename ke nama akhir & catat undo 2-fase',
+      '    foreach ($s in $Staged) {',
+      '        $tmpPath = Join-Path -Path $Folder -ChildPath $s.Tmp',
+      '        Rename-Item -LiteralPath $tmpPath -NewName $s.New',
+      '        $UndoMap += [PSCustomObject]@{ New = $s.New; Old = $s.Old }',
+      '    }',
+      '    $UndoLines = @(',
+      '        \'$ErrorActionPreference = "Stop"\',',
+      '        (\'$Folder = \' + "\x27" + $Folder.Replace("\x27", "\x27\x27") + "\x27"),',
+      '        \'$Map = @(\'',
+      '    )',
+      '    foreach ($u in $UndoMap) {',
+      '        $nEsc = $u.New.Replace("\x27", "\x27\x27")',
+      '        $oEsc = $u.Old.Replace("\x27", "\x27\x27")',
+      '        $UndoLines += ("    [PSCustomObject]@{ Cur = \x27" + $nEsc + "\x27; Orig = \x27" + $oEsc + "\x27 },")',
+      '    }',
+      '    if ($UndoMap.Count -gt 0) { $UndoLines[$UndoLines.Count - 1] = $UndoLines[$UndoLines.Count - 1].TrimEnd(",") }',
+      '    $UndoLines += @(',
+      '        \')\',',
+      '        \'$TmpList = @()\',',
+      '        \'foreach ($m in $Map) { $t = ".__dt_undo_" + [guid]::NewGuid().ToString("N"); Rename-Item -LiteralPath (Join-Path -Path $Folder -ChildPath $m.Cur) -NewName $t; $TmpList += [PSCustomObject]@{ Tmp = $t; Orig = $m.Orig } }\',',
+      '        \'foreach ($t in $TmpList) { Rename-Item -LiteralPath (Join-Path -Path $Folder -ChildPath $t.Tmp) -NewName $t.Orig }\',',
+      '        \'Write-Host "Rollback selesai!" -ForegroundColor Green\'',
+      '    )',
+      '    $UndoLines | Set-Content -LiteralPath $UndoPath -Encoding UTF8',
+      '    Write-Host ("Selesai! {0} file diubah. Undo 2-fase: {1}" -f $Staged.Count, $UndoPath) -ForegroundColor Green',
+      '} catch {',
+      '    Write-Warning ("Terjadi error, mengembalikan file yang sempat berubah: " + $_.Exception.Message)',
+      '    foreach ($u in $UndoMap) {',
+      '        $curPath = Join-Path -Path $Folder -ChildPath $u.New',
+      '        if (Test-Path -LiteralPath $curPath) {',
+      '            $rbTmp = ".__dt_rb_" + [guid]::NewGuid().ToString("N")',
+      '            Rename-Item -LiteralPath $curPath -NewName $rbTmp',
+      '            $Staged | Where-Object { $_.New -eq $u.New } | ForEach-Object { $_.Tmp = $rbTmp }',
+      '        }',
+      '    }',
+      '    foreach ($s in $Staged) {',
+      '        $tmpPath = Join-Path -Path $Folder -ChildPath $s.Tmp',
+      '        if (Test-Path -LiteralPath $tmpPath) { Rename-Item -LiteralPath $tmpPath -NewName $s.Old }',
+      '    }',
+      '    exit 1',
+      '}'
+    ].join('\n');
+
+    $('ren-script-out').textContent = script;
+    return script;
+  }
+
+  $('ren-files').addEventListener('change', function (e) {
+    const names = Array.prototype.slice.call(e.target.files || []).map(function (f) { return f.name; });
+    e.target.value = '';
+    if (names.length) {
+      $('ren-input').value = names.join('\n');
+      buildBatchRename();
+      toast(names.length + ' nama file dibaca lokal.', 'ok');
+    }
+  });
+  ['ren-input', 'ren-folder', 'ren-prefix', 'ren-base', 'ren-seq-pos', 'ren-start', 'ren-pad', 'ren-find', 'ren-replace', 'ren-case', 'ren-dryrun'].forEach(function (id) {
+    $(id).addEventListener('input', buildBatchRename);
+    $(id).addEventListener('change', buildBatchRename);
+  });
+  $('btn-ren-dl').addEventListener('click', function () {
+    const s = buildBatchRename();
+    if (!s) { toast('Masukkan daftar nama file dulu.', 'warn'); return; }
+    downloadText('\uFEFF' + s.replace(/\n/g, '\r\n'), 'DocKit-Rename-' + getLocalDateISO() + '.ps1', 'text/plain;charset=utf-8');
+    toast('Skrip rename .ps1 diunduh.', 'ok');
+  });
+  $('btn-ren-copy').addEventListener('click', function () { copyText($('ren-script-out').textContent); });
+
+  /* ======================== MODULE 4: DESKTUNE WINDOWS ======================== */
+  function buildDeskTuneScript() {
+    const dryRun = $('dt-dryrun').checked;
+    const doAudit = $('dt-audit').checked;
+    const doTemp = $('dt-temp').checked;
+    const doRecycle = $('dt-recycle').checked;
+    const doDns = $('dt-dns').checked;
+    const powerMode = $('dt-power').value;
+
+    const badge = $('dt-mode-badge');
+    badge.textContent = dryRun ? 'DRY-RUN AKTIF' : 'EKSEKUSI LANGSUNG';
+    badge.className = 'badge ' + (dryRun ? 'badge-ok' : 'badge-warn');
+
+    const lines = [
+      '# ================================================================',
+      '# DeskTune Windows Optimizer v1.0.0 (PowerShell 5.1+ / PS 7+)',
+      '# Safe, transparent, reversible — zero Defender/Update/Spooler edits',
+      '# Generated: ' + getLocalDateISO(),
+      '# ================================================================',
+      '$ErrorActionPreference = "Continue"',
+      '$DryRun = ' + (dryRun ? '$true' : '$false'),
+      '$Stamp = Get-Date -Format "yyyyMMdd_HHmmss"',
+      '$Desktop = [Environment]::GetFolderPath("Desktop")',
+      '$ReportPath = Join-Path -Path $Desktop -ChildPath ("DeskTune_Report_" + $Stamp + ".txt")',
+      '$Log = New-Object System.Collections.Generic.List[string]',
+      '',
+      'function Add-Log([string]$Msg) {',
+      '    $line = ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $Msg)',
+      '    Write-Host $line',
+      '    $Log.Add($line)',
+      '}',
+      '',
+      'Add-Log ("DeskTune start | DryRun=" + $DryRun)'
+    ];
+
+    if (doAudit) {
+      lines.push(
+        '',
+        '# --- 1. AUDIT SISTEM, RAM, STARTUP & DISK (READ-ONLY) ---',
+        'Add-Log "=== AUDIT SISTEM ==="',
+        'try {',
+        '    $os = Get-CimInstance -ClassName Win32_OperatingSystem',
+        '    $totGB = [math]::Round($os.TotalVisibleMemorySize / 1MB, 2)',
+        '    $freeGB = [math]::Round($os.FreePhysicalMemory / 1MB, 2)',
+        '    $usedPct = if ($totGB -gt 0) { [math]::Round((($totGB - $freeGB) / $totGB) * 100, 1) } else { 0 }',
+        '    Add-Log ("RAM: {0} GB bebas dari {1} GB ({2}% terpakai)" -f $freeGB, $totGB, $usedPct)',
+        '} catch { Add-Log ("WARN: Gagal baca info RAM - " + $_.Exception.Message) }',
+        '',
+        'try {',
+        '    Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {',
+        '        $f = [math]::Round($_.FreeSpace / 1GB, 2)',
+        '        $s = [math]::Round($_.Size / 1GB, 2)',
+        '        Add-Log ("Disk {0}: {1} GB bebas / {2} GB" -f $_.DeviceID, $f, $s)',
+        '    }',
+        '} catch { Add-Log ("WARN: Gagal baca info Disk - " + $_.Exception.Message) }',
+        '',
+        'Add-Log "Top 10 Proses (RAM):"',
+        'Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 10 | ForEach-Object {',
+        '    Add-Log ("  {0,-24} {1,8:N1} MB" -f $_.ProcessName, ($_.WorkingSet64 / 1MB))',
+        '}',
+        '',
+        'Add-Log "Daftar Startup Registry (User):"',
+        'Get-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" -ErrorAction SilentlyContinue | ForEach-Object {',
+        '    $_.PSObject.Properties | Where-Object { $_.Name -notlike "PS*" } | ForEach-Object {',
+        '        Add-Log ("  Startup: " + $_.Name)',
+        '    }',
+        '}'
+      );
+    }
+
+    if (doTemp) {
+      lines.push(
+        '',
+        '# --- 2. BERSIHKAN FILE SEMENTARA AMAN (> 24 JAM, TANPA COOKIE/BROWSER) ---',
+        'Add-Log "=== BERSIHKAN TEMP AMAN ==="',
+        '$Cutoff = (Get-Date).AddHours(-24)',
+        '$SafeTargets = @($env:TEMP)',
+        '$ThumbDir = Join-Path -Path $env:LOCALAPPDATA -ChildPath "Microsoft\\Windows\\Explorer"',
+        '$FreedBytes = 0L',
+        '$DeletedCount = 0',
+        '$SkippedLocked = 0',
+        'foreach ($dir in $SafeTargets) {',
+        '    if ([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)) { continue }',
+        '    Get-ChildItem -LiteralPath $dir -File -Recurse -ErrorAction SilentlyContinue | Where-Object {',
+        '        ($_.LastWriteTime -lt $Cutoff) -and (-not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint))',
+        '    } | ForEach-Object {',
+        '        $len = $_.Length',
+        '        if ($DryRun) {',
+        '            $FreedBytes += $len; $DeletedCount++',
+        '        } else {',
+        '            try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop; $FreedBytes += $len; $DeletedCount++ } catch { $SkippedLocked++ }',
+        '        }',
+        '    }',
+        '}',
+        'if (-not [string]::IsNullOrWhiteSpace($ThumbDir) -and (Test-Path -LiteralPath $ThumbDir -PathType Container)) {',
+        '    Get-ChildItem -LiteralPath $ThumbDir -Filter "thumbcache_*.db" -File -ErrorAction SilentlyContinue | Where-Object {',
+        '        ($_.LastWriteTime -lt $Cutoff) -and (-not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint))',
+        '    } | ForEach-Object {',
+        '        $len = $_.Length',
+        '        if ($DryRun) {',
+        '            $FreedBytes += $len; $DeletedCount++',
+        '        } else {',
+        '            try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop; $FreedBytes += $len; $DeletedCount++ } catch { $SkippedLocked++ }',
+        '        }',
+        '    }',
+        '}',
+        '$FreedMB = [math]::Round($FreedBytes / 1MB, 2)',
+        'Add-Log ("Target Temp >24j: {0} file (~{1} MB), terkunci/dilewati: {2} [{3}]" -f $DeletedCount, $FreedMB, $SkippedLocked, $(if ($DryRun) {"SIMULASI"} else {"SELESAI"}))'
+      );
+    }
+
+    if (doRecycle) {
+      lines.push(
+        '',
+        '# --- 3. RECYCLE BIN (OPSIONAL) ---',
+        'Add-Log "=== RECYCLE BIN ==="',
+        'if ($DryRun) {',
+        '    Add-Log "[SIMULASI] Recycle Bin akan dikosongkan bila `$DryRun = `$false."',
+        '} else {',
+        '    try { Clear-RecycleBin -Force -ErrorAction Stop; Add-Log "Recycle Bin dikosongkan." } catch { Add-Log ("WARN: " + $_.Exception.Message) }',
+        '}'
+      );
+    }
+
+    if (doDns) {
+      lines.push(
+        '',
+        '# --- 4. REFRESH CACHE DNS ---',
+        'Add-Log "=== CACHE DNS ==="',
+        'if ($DryRun) {',
+        '    Add-Log "[SIMULASI] Clear-DnsClientCache akan dijalankan."',
+        '} else {',
+        '    try { Clear-DnsClientCache -ErrorAction Stop; Add-Log "Cache DNS berhasil disegarkan." } catch { ipconfig /flushdns | Out-Null; Add-Log "ipconfig /flushdns dijalankan." }',
+        '}'
+      );
+    }
+
+    if (powerMode !== 'keep') {
+      const targetGuid = powerMode === 'high' ? '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' : '381b4222-f694-41f0-9685-ff5bb260df2e';
+      const label = powerMode === 'high' ? 'High Performance' : 'Balanced';
+      lines.push(
+        '',
+        '# --- 5. POWER PLAN (' + label + ') + BACKUP GUID LAMA ---',
+        'Add-Log "=== POWER PLAN ==="',
+        '$PrevScheme = (powercfg /getactivescheme) 2>$null',
+        'Add-Log ("Skema sebelumnya: " + $PrevScheme)',
+        'if ($DryRun) {',
+        '    Add-Log "[SIMULASI] powercfg /setactive ' + targetGuid + ' (' + label + ')"',
+        '} else {',
+        '    powercfg /setactive ' + targetGuid + ' 2>$null',
+        '    if ($LASTEXITCODE -eq 0) {',
+        '        Add-Log "Power plan diubah ke ' + label + '."',
+        '    } else {',
+        '        Add-Log "INFO: GUID tidak tersedia di PC ini (Modern Standby mungkin aktif)."',
+        '    }',
+        '}'
+      );
+    }
+
+    lines.push(
+      '',
+      'try {',
+      '    $Log | Set-Content -LiteralPath $ReportPath -Encoding UTF8',
+      '    Write-Host ("Laporan disimpan ke: " + $ReportPath) -ForegroundColor Green',
+      '} catch {',
+      '    Write-Warning ("Gagal menulis laporan: " + $_.Exception.Message)',
+      '}'
+    );
+
+    const out = lines.join('\n');
+    $('dt-script-out').textContent = out;
+    return out;
+  }
+
+  ['dt-dryrun', 'dt-audit', 'dt-temp', 'dt-recycle', 'dt-dns', 'dt-power'].forEach(function (id) {
+    $(id).addEventListener('change', buildDeskTuneScript);
+  });
+  $('btn-dt-dl').addEventListener('click', function () {
+    const s = buildDeskTuneScript();
+    downloadText('\uFEFF' + s.replace(/\n/g, '\r\n'), 'DeskTune-Run.ps1', 'text/plain;charset=utf-8');
+    toast('DeskTune-Run.ps1 berhasil diunduh.', 'ok');
+  });
+  $('btn-dt-copy').addEventListener('click', function () { copyText($('dt-script-out').textContent); });
+  $('btn-dt-cmd').addEventListener('click', function () {
+    copyText('powershell -NoProfile -ExecutionPolicy Bypass -File ".\\DeskTune-Run.ps1"');
+  });
+
+  /* ======================== INIT ======================== */
+  $('today-badge').textContent = getLocalDateID();
+  $('var-tanggal').value = getLocalDateID();
+  applyTheme();
+  updateOverviewKPIs();
+  renderTemplates();
+  loadSelectedTemplateToEditor();
+  calcTax();
+  calcMargin();
+  buildCashTable();
+  calcCash();
+  buildReportText();
+  renderReportHistory();
+  renderTasks();
+  renderPomo();
+  buildBatchRename();
+  buildDeskTuneScript();
+})();
+</script>
+</body>
+</html>
